@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>爪印日记 · 高保真原型</title>
+<link rel="stylesheet" href="app.css">
+<style>
+/*__PAGE_CSS__*/
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side" id="side">
+    <div class="side-head">
+      <div class="side-mark">
+        <svg viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="1024" height="1024" rx="232" fill="#C96A22"/>
+          <g><path d="M 282 206 L 352 269 Q 370 263 388 269 L 458 206 L 478 313 C 498 355 495 428 460 461 C 456 485 460 507 469 522 C 493 558 513 606 522 672 L 218 672 C 227 606 247 558 271 522 C 280 507 284 485 280 461 C 245 428 242 355 262 313Z M 524 672 C 524 606 535 551 548 505 C 506 463 499 386 526 324 C 554 265 627 230 700 239 C 752 245 788 276 805 320 L 858 355 C 887 366 889 399 867 412 L 814 430 C 779 439 766 463 770 498 C 777 558 785 613 790 672Z" fill="#FFFBF5"/><path d="M86 660 Q512 400 938 660 L776.2 870.4 Q512 1040 247.8 870.4 Z" fill="#C96A22"/><path d="M776.2 870.4 A455 455 0 1 0 247.8 870.4 M247.8 870.4 Q512 1040 776.2 870.4" stroke="#FFFBF5" stroke-width="62" stroke-linecap="round" fill="none"/><path d="M512 656 C440 628 320 618 214 628 L202 868 C318 858 440 870 512 900 Z M512 656 C584 628 704 618 810 628 L822 868 C706 858 584 870 512 900 Z" fill="#FFFBF5"/></g>
+        </svg>
+      </div>
+      <div class="side-text">
+        <div class="side-title">爪印日记</div>
+        <div class="side-sub">高保真可交互原型 · 14 屏</div>
+      </div>
+    </div>
+    <nav class="side-nav" id="sideNav"></nav>
+    <div class="side-foot">
+      <button class="side-btn" id="replaySplash" type="button">重播启动动画</button>
+      <div class="side-note">画布像素级还原：布局、配色、圆角、间距均取自设计稿导出数据。</div>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <div class="device-wrap" id="deviceWrap">
+      <div class="device" id="device">
+        <div class="screens" id="screens">
+<!--__SCREENS__-->
+        </div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>window.__SCREENS__ = __MANIFEST__;</script>
+<script src="app.js"></script>
+</body>
+</html>

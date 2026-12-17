@@ -1,0 +1,35 @@
+name: zhuayin_diary
+description: "爪印日记 —— 记录你和毛孩子的每一天"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.5.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/manifest.json
+    - assets/spec/
+    - assets/svgimg/
+    - assets/img/
+
+  fonts:
+    - family: NotoSansSC
+      fonts:
+        - asset: assets/fonts/NotoSansSC.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf

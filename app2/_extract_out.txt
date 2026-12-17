@@ -1,0 +1,16 @@
+file:///D:/Project/pptr/node_modules/@puppeteer/browsers/lib/launch.js:348
+                reject(new Error([
+                       ^
+
+Error: Failed to launch the browser process:  Code: 0
+
+stderr:
+
+
+TROUBLESHOOTING: https://pptr.dev/troubleshooting
+
+    at ChildProcess.onClose (file:///D:/Project/pptr/node_modules/@puppeteer/browsers/lib/launch.js:348:24)
+    at ChildProcess.emit (node:events:526:24)
+    at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+
+Node.js v26.14.0

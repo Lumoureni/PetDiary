@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>铲屎官日记 App 产品需求文档（PRD）</title>
+<style>
+:root {
+  --typography-fontFamily-heading: 微软雅黑, Microsoft YaHei, PingFang SC;
+  --typography-fontFamily-body: 微软雅黑, Microsoft YaHei, PingFang SC;
+  --typography-fontFamily-code: Consolas, Source Code Pro, monospace;
+  --typography-fontSize-h1: 20pt;
+  --typography-fontSize-h2: 15pt;
+  --typography-fontSize-h3: 13pt;
+  --typography-fontSize-body: 12pt;
+  --typography-fontSize-small: 9pt;
+  --typography-fontSize-caption: 9pt;
+  --typography-lineHeight-body: 1.6;
+  --typography-lineHeight-compact: 1.35;
+  --typography-fontWeight-bold: 600;
+  --typography-fontWeight-normal: 400;
+  --color-primary: #1565C0;
+  --color-secondary: #0288D1;
+  --color-accent: #00897B;
+  --color-text: #212121;
+  --color-textSecondary: #616161;
+  --color-heading: #1A237E;
+  --color-divider: #E0E0E0;
+  --color-background: #FFFFFF;
+  --color-surface: #F5F7FA;
+  --color-callout-bg: #EEF4FB;
+  --fs-h1: var(--typography-fontSize-h1);
+  --fs-h2: var(--typography-fontSize-h2);
+  --fs-h3: var(--typography-fontSize-h3);
+  --fs-body: var(--typography-fontSize-body);
+  --fs-small: var(--typography-fontSize-small);
+  --fs-caption: var(--typography-fontSize-caption);
+  --fs-cover-title: 30pt;
+  --fs-cover-subtitle: 16pt;
+  --ff-heading: var(--typography-fontFamily-heading);
+  --ff-body: var(--typography-fontFamily-body);
+  --ff-mono: var(--typography-fontFamily-code);
+  --lh-body: var(--typography-lineHeight-body);
+  --lh-compact: var(--typography-lineHeight-compact);
+  --fw-bold: var(--typography-fontWeight-bold);
+  --fw-normal: var(--typography-fontWeight-normal);
+  --spacing-xs: 0.3em;
+  --spacing-sm: 0.5em;
+  --spacing-md: 0.8em;
+  --spacing-lg: 1.2em;
+  --spacing-paragraph: 0.75em;
+  --spacing-section: 1.8em;
+  --spacing-block: 1em;
+  --page-content-width: 160mm;
+}
+@page {
+  margin: 2.5cm 2.5cm 2.0cm 2.5cm;
+  @bottom-center { content: counter(page); }
+}
+@page cover {
+  @bottom-center { content: none; }
+}
+section[role="cover"] { page: cover; }
+body {
+  max-width: var(--page-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  background-color: var(--color-background);
+}
+h1 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+  margin-top: var(--spacing-section);
+  margin-bottom: var(--spacing-block);
+  text-align: left;
+}
+h2 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  margin-top: var(--spacing-lg);
+  margin-bottom: var(--spacing-sm);
+  text-align: left;
+}
+h3 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  margin-top: var(--spacing-md);
+  margin-bottom: var(--spacing-xs);
+  text-align: left;
+}
+p {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  text-indent: 2em;
+  margin-top: var(--spacing-paragraph);
+  margin-bottom: var(--spacing-paragraph);
+  text-align: left;
+}
+ul, ol {
+  margin-top: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+  padding-left: var(--spacing-lg);
+}
+li {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  margin-top: var(--spacing-xs);
+  margin-bottom: var(--spacing-xs);
+  text-align: left;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--spacing-sm);
+  margin-bottom: var(--spacing-block);
+}
+th {
+  background-color: var(--color-surface);
+  color: var(--color-heading);
+  font-family: var(--ff-heading);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-bold);
+  text-align: left;
+  vertical-align: middle;
+  border: 1px solid var(--color-divider);
+  padding: var(--spacing-xs) var(--spacing-sm);
+}
+td {
+  color: var(--color-text);
+  font-family: var(--ff-body);
+  font-size: var(--fs-small);
+  line-height: var(--lh-compact);
+  text-align: left;
+  vertical-align: top;
+  border: 1px solid var(--color-divider);
+  padding: var(--spacing-xs) var(--spacing-sm);
+}
+.code-cell {
+  background-color: var(--color-surface);
+  font-family: var(--ff-mono);
+  font-size: var(--fs-small);
+  line-height: var(--lh-compact);
+  color: var(--color-text);
+  border: 1px solid var(--color-divider);
+  padding: var(--spacing-sm);
+}
+.code-line {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-small);
+  line-height: var(--lh-compact);
+  color: var(--color-text);
+  text-indent: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  text-align: left;
+}
+.summary-box {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  padding: var(--spacing-md);
+}
+.toc-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+  text-indent: 0;
+  text-align: center;
+  margin-bottom: var(--spacing-block);
+}
+.toc-list, .toc-list ol, .toc-list ul { list-style: none; padding-left: var(--spacing-md); }
+.toc-list li {
+  font-size: var(--fs-body);
+  margin-top: var(--spacing-xs);
+  margin-bottom: var(--spacing-xs);
+  text-align: left;
+}
+.toc-list a { color: var(--color-text); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<section role="cover" class="cover">
+  <p class="cover-tag" style="text-align:center;text-indent:0;font-family:var(--ff-heading);font-size:var(--fs-caption);color:var(--color-secondary);letter-spacing:0.2em;margin-top:6em;">PRODUCT REQUIREMENT DOCUMENT</p>
+  <p class="cover-title" style="text-align:center;text-indent:0;font-family:var(--ff-heading);font-size:var(--fs-cover-title);font-weight:var(--fw-bold);color:var(--color-heading);margin-top:var(--spacing-lg);">铲屎官日记 App</p>
+  <p class="cover-subtitle" style="text-align:center;text-indent:0;font-family:var(--ff-heading);font-size:var(--fs-cover-subtitle);color:var(--color-primary);margin-top:var(--spacing-md);">产品需求文档（PRD）</p>
+  <p class="cover-meta" style="text-align:center;text-indent:0;font-size:var(--fs-body);color:var(--color-textSecondary);margin-top:4em;">版本 V1.0</p>
+  <p class="cover-meta" style="text-align:center;text-indent:0;font-size:var(--fs-body);color:var(--color-textSecondary);margin-top:var(--spacing-xs);">2026 年 12 月 9 日</p>
+  <p class="cover-meta" style="text-align:center;text-indent:0;font-size:var(--fs-body);color:var(--color-textSecondary);margin-top:var(--spacing-xs);">编制：产品与设计组　密级：内部资料</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#section-1">执行摘要</a></li>
+    <li><a href="#section-2">1. 文档概述</a>
+      <ol>
+        <li><a href="#section-2-1">1.1 文档目的</a></li>
+        <li><a href="#section-2-2">1.2 产品定位</a></li>
+        <li><a href="#section-2-3">1.3 目标用户</a></li>
+        <li><a href="#section-2-4">1.4 版本范围</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-3">2. 产品背景与目标</a>
+      <ol>
+        <li><a href="#section-3-1">2.1 背景与机会</a></li>
+        <li><a href="#section-3-2">2.2 产品目标</a></li>
+        <li><a href="#section-3-3">2.3 差异化策略</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-4">3. 用户画像与核心场景</a>
+      <ol>
+        <li><a href="#section-4-1">3.1 核心使用场景</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-5">4. 信息架构与导航</a>
+      <ol>
+        <li><a href="#section-5-1">4.1 一级结构</a></li>
+        <li><a href="#section-5-2">4.2 页面层级</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-6">5. 功能需求详述</a>
+      <ol>
+        <li><a href="#section-6-1">5.1 登录与账号</a></li>
+        <li><a href="#section-6-2">5.2 首页</a></li>
+        <li><a href="#section-6-3">5.3 日常记录</a></li>
+        <li><a href="#section-6-4">5.4 宠物账本</a></li>
+        <li><a href="#section-6-5">5.5 我的</a></li>
+        <li><a href="#section-6-6">5.6 库存提示</a></li>
+        <li><a href="#section-6-7">5.7 提醒与推送</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-7">6. 业务规则</a>
+      <ol>
+        <li><a href="#section-7-1">6.1 待办状态机</a></li>
+        <li><a href="#section-7-2">6.2 库存预测规则</a></li>
+        <li><a href="#section-7-3">6.3 宠物心情规则</a></li>
+        <li><a href="#section-7-4">6.4 连续陪伴规则</a></li>
+        <li><a href="#section-7-5">6.5 散步目标与手环同步规则</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-8">7. 非功能需求</a></li>
+    <li><a href="#section-9">8. 验收标准与数据指标</a>
+      <ol>
+        <li><a href="#section-9-1">8.1 功能验收</a></li>
+        <li><a href="#section-9-2">8.2 数据指标</a></li>
+      </ol>
+    </li>
+    <li><a href="#section-10">9. 后续规划</a></li>
+    <li><a href="#section-11">10. 附录</a>
+      <ol>
+        <li><a href="#section-11-1">10.1 术语表</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">执行摘要</h1>
+<div class="executive-summary">
+  <p style="text-indent:2em;">本文档定义「铲屎官日记」App 一期版本的产品范围。一期聚焦「记录—提醒—花费—补给」四个高频场景，交付登录、首页、日常记录、宠物账本、我的五个页面，以及库存提示、提醒推送与小米手环散步联动三项关键能力。</p>
+  <p style="text-indent:2em;">产品的核心差异点是陪伴感：首页展示连续陪伴天数与宠物心情，库存提醒由被动告警升级为按食量预测的主动提示，散步目标可通过小米手环自动同步。登录支持验证码与密码两种模式，「忘记密码？」入口仅在密码登录模式下出现。</p>
+  <p style="text-indent:2em;">原需求中的「附近」页（宠物医院与宠友集散点）不在本期范围，已列入后续规划。</p>
+</div>
+
+<h1 id="section-2">1. 文档概述</h1>
+
+<h2 id="section-2-1">1.1 文档目的</h2>
+<p>本文档用于明确「铲屎官日记」App 一期版本的产品定位、目标用户、信息架构、功能需求、业务规则与验收标准，作为设计、研发、测试与运营各方的共同依据。文档内容与当前 UI 设计稿（浅白基底、柔和紫主色、五屏：登录、首页、日常记录、宠物账本、我的）保持一致。</p>
+
+<h2 id="section-2-2">1.2 产品定位</h2>
+<p>「铲屎官日记」是一款面向养宠青年的宠物日常管理 App，围绕「记录—提醒—花费—补给」四件事提供一站式服务，并通过陪伴感设计（连续陪伴天数、宠物心情、库存预测）区别于工具型宠物应用。</p>
+<p>一句话定位：帮你把照顾毛孩子这件事，变成一段看得见的陪伴。</p>
+
+<h2 id="section-2-3">1.3 目标用户</h2>
+<p>目标用户按养宠年限与照护方式分为三类，各自的核心诉求不同。</p>
+<table>
+  <thead>
+    <tr><th>用户类型</th><th>特征</th><th>核心诉求</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>新手养宠人</td><td>养宠 1 年以内，宠物 1 岁以内</td><td>不知道该做什么、何时做，需要计划清单与提醒</td></tr>
+    <tr><td>精细化养宠人</td><td>养宠 2 年以上，关注健康与饮食</td><td>记录体重、驱虫、体检、饮食搭配，需要时间线与健康档案</td></tr>
+    <tr><td>多宠/共养家庭</td><td>两人及以上共同照顾同一只或多只宠物</td><td>记录归属清晰、花费可分摊、提醒不重复</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-2-4">1.4 版本范围</h2>
+<table>
+  <thead>
+    <tr><th>版本</th><th>范围</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>一期（本文档范围）</td><td>登录与账号、首页、日常记录、宠物账本、我的、库存提示、提醒推送、小米手环散步联动</td></tr>
+    <tr><td>二期（后续规划）</td><td>附近（宠物医院与宠友集散点）、饮食搭配方案库、健康档案详情、多人共养协作、会员权益</td></tr>
+  </tbody>
+</table>
+
+<h1 id="section-3">2. 产品背景与目标</h1>
+
+<h2 id="section-3-1">2.1 背景与机会</h2>
+<p>养宠人群以青年为主，普遍存在三个痛点：一是照护事项容易忘，驱虫、疫苗、洗澡、体检各有周期；二是记录分散，照片在相册、体重在备忘录、花费在支付账单；三是消耗品断档，猫粮、猫砂用完才发现，复购还要重新找订单。现有产品多偏向工具型打卡或电商导购，缺少陪伴感与长期照护视角。</p>
+
+<h2 id="section-3-2">2.2 产品目标</h2>
+<ol>
+  <li>让用户每天打开 App 都能在 10 秒内知道今天该为宠物做什么。</li>
+  <li>让照护记录、散步、饮食与花费形成可回溯的时间线。</li>
+  <li>让消耗品在用完之前被提醒，并能在一次点击内回到购买入口。</li>
+  <li>让用户感知到陪伴的累积，提升长期留存。</li>
+</ol>
+
+<h2 id="section-3-3">2.3 差异化策略</h2>
+<table>
+  <thead>
+    <tr><th>差异点</th><th>说明</th><th>对应页面</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>连续陪伴天数</td><td>首页顶部展示「连续陪伴 N 天」，把使用行为转化为情感资产</td><td>首页</td></tr>
+    <tr><td>宠物心情</td><td>宠物资料卡展示当日心情状态，来源于记录与互动数据</td><td>首页</td></tr>
+    <tr><td>智能库存预测</td><td>按当前食量推算「猫粮还能吃 N 天」，而非仅在用完时提醒</td><td>首页 / 库存提示</td></tr>
+    <tr><td>库存提示与订单链接</td><td>记录消耗品当前数量与购买链接，下次复购一键直达</td><td>首页入口</td></tr>
+    <tr><td>小米手环联动</td><td>开启运动记录后，散步目标自动同步，无需手动打卡</td><td>日常记录</td></tr>
+  </tbody>
+</table>
+
+<h1 id="section-4">3. 用户画像与核心场景</h1>
+
+<h2 id="section-4-1">3.1 核心使用场景</h2>
+<ol>
+  <li>晨间查看：早上打开 App，查看今日待办（洗澡、喂食、驱虫）与宠物状态。</li>
+  <li>随手记录：散步或喂食后，花 15 秒补一条记录或勾掉一条待办。</li>
+  <li>周期管理：收到驱虫、体检、疫苗到期提醒，进入时间线查看历史。</li>
+  <li>花费回顾：月底查看本月支出构成，判断哪一类花销偏高。</li>
+  <li>补给复购：库存提醒触发后，打开库存提示，点击订单链接直接购买。</li>
+</ol>
+
+<h1 id="section-5">4. 信息架构与导航</h1>
+
+<h2 id="section-5-1">4.1 一级结构</h2>
+<p>App 采用底部胶囊式 Tab 导航，四个一级页面：首页、日常记录、宠物账本、我的。登录页为未登录态的独立入口。</p>
+<table>
+  <thead>
+    <tr><th>页面</th><th>定位</th><th>主要内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>登录</td><td>身份入口</td><td>验证码登录、密码登录、第三方登录、协议勾选</td></tr>
+    <tr><td>首页</td><td>今日照护总览</td><td>宠物状态卡、库存提醒、高频入口、今日待办</td></tr>
+    <tr><td>日常记录</td><td>记录与目标</td><td>筛选、记录概览、时间线、散步目标与手环联动</td></tr>
+    <tr><td>宠物账本</td><td>花费管理</td><td>本月支出、分类占比、账单列表</td></tr>
+    <tr><td>我的</td><td>账号与设置</td><td>用户资料、累计数据、萌宠管理、设置项</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-5-2">4.2 页面层级</h2>
+<table>
+  <thead>
+    <tr><th>一级</th><th>二级 / 弹层</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>首页</td><td>宠物资料编辑、提醒事项列表、饮食搭配、库存提示、健康档案、待办全部列表、添加待办</td></tr>
+    <tr><td>日常记录</td><td>记录详情、添加记录、目标设置、手环授权与绑定</td></tr>
+    <tr><td>宠物账本</td><td>账单详情、添加账单、分类管理、月度报表</td></tr>
+    <tr><td>我的</td><td>萌宠管理、添加萌宠、智能提醒设置、多人共养、隐私与数据、帮助与反馈</td></tr>
+  </tbody>
+</table>
+
+<h1 id="section-6">5. 功能需求详述</h1>
+
+<h2 id="section-6-1">5.1 登录与账号</h2>
+<p>登录模块承担身份识别与账号安全职责，一期提供两种登录模式与三种第三方登录方式。</p>
+
+<h3>5.1.1 登录方式切换</h3>
+<p>登录页顶部提供「验证码登录 / 密码登录」分段切换，两种模式共用手机号输入框，区别在于第二个输入项。</p>
+<table>
+  <thead>
+    <tr><th>模式</th><th>第二个输入项</th><th>辅助入口</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>验证码登录</td><td>验证码输入框 + 「获取验证码」按钮</td><td>无</td><td>验证码 6 位，有效期 5 分钟，60 秒后可重发</td></tr>
+    <tr><td>密码登录</td><td>密码输入框 + 密码可见性切换</td><td>忘记密码？</td><td>仅密码登录模式显示该入口</td></tr>
+  </tbody>
+</table>
+<p>业务规则：「忘记密码？」入口只在密码登录模式下出现，验证码登录模式不展示该入口。</p>
+
+<h3>5.1.2 其他登录方式</h3>
+<p>提供微信、手机号一键登录、邮箱三种第三方登录入口。首次使用第三方登录时需绑定手机号。</p>
+
+<h3>5.1.3 协议与合规</h3>
+<p>登录按钮上方展示协议勾选行：「已阅读并同意《用户协议》与《隐私政策》」。未勾选时点击登录，弹窗提示并阻断流程；协议文案可点击查看全文。</p>
+
+<h3>5.1.4 账号规则</h3>
+<table>
+  <thead>
+    <tr><th>规则项</th><th>要求</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>手机号</td><td>11 位中国大陆手机号，唯一标识一个账号</td></tr>
+    <tr><td>密码</td><td>8–20 位，至少包含字母与数字</td></tr>
+    <tr><td>验证码</td><td>6 位数字，错误 5 次锁定 10 分钟</td></tr>
+    <tr><td>登录态</td><td>Access Token 有效期 2 小时，Refresh Token 30 天</td></tr>
+    <tr><td>退出登录</td><td>清除本地缓存，回到登录页</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-6-2">5.2 首页</h2>
+<p>首页是用户每日打开 App 的第一落点，目标是让用户在 10 秒内掌握今日照护事项与宠物状态。</p>
+
+<h3>5.2.1 页面结构</h3>
+<p>自上而下：状态栏、问候栏、宠物状态卡、高频功能入口（四宫格）、今日待办、添加待办按钮、底部导航。</p>
+
+<h3>5.2.2 功能需求</h3>
+<table>
+  <thead>
+    <tr><th>编号</th><th>需求</th><th>优先级</th><th>验收要点</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>H-01</td><td>顶部展示日期与问候语，并展示「连续陪伴 N 天」</td><td>P0</td><td>连续天数按用户有记录或完成待办的自然日累计，中断后归零</td></tr>
+    <tr><td>H-02</td><td>消息提醒按钮，点击进入提醒列表</td><td>P1</td><td>有未读提醒时展示红点</td></tr>
+    <tr><td>H-03</td><td>宠物状态卡展示宠物名称、年龄、品种、体重、今日待办数、今日记录数</td><td>P0</td><td>数据与对应模块实时一致</td></tr>
+    <tr><td>H-04</td><td>宠物照片位支持上传与更换</td><td>P1</td><td>支持拍照与相册选择，裁剪为圆角矩形</td></tr>
+    <tr><td>H-05</td><td>宠物心情标签展示当日心情状态</td><td>P1</td><td>心情由当日记录与待办完成情况推导，见 6.3</td></tr>
+    <tr><td>H-06</td><td>库存提醒条展示预测剩余天数与「去补充」入口</td><td>P0</td><td>预测天数不超过 5 天时展示，点击进入库存提示</td></tr>
+    <tr><td>H-07</td><td>高频入口：提醒事项、饮食搭配、库存提示、健康档案</td><td>P0</td><td>四宫格固定顺序，点击进入对应二级页</td></tr>
+    <tr><td>H-08</td><td>今日待办列表展示待办名称、宠物、时间与状态</td><td>P0</td><td>支持已完成、未完成、已逾期三种状态</td></tr>
+    <tr><td>H-09</td><td>点击待办可勾选完成，状态即时更新</td><td>P0</td><td>完成后今日待办数减 1，同步记录页</td></tr>
+    <tr><td>H-10</td><td>「添加一个新的待办事项」按钮</td><td>P0</td><td>支持选择类型、宠物、时间、重复周期</td></tr>
+    <tr><td>H-11</td><td>「查看全部」进入待办完整列表</td><td>P1</td><td>按日期分组展示未来 7 天待办</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-6-3">5.3 日常记录</h2>
+<p>日常记录页承载记录沉淀与目标管理，既是历史回溯入口，也是散步目标与手环联动的承载页。</p>
+
+<h3>5.3.1 页面结构</h3>
+<p>自上而下：标题、时间筛选（今天 / 本周 / 本月）、记录概览、分类时间线（洗护、散步、体检）、添加记录按钮、本周散步目标卡（含小米手环联动条）。</p>
+
+<h3>5.3.2 功能需求</h3>
+<table>
+  <thead>
+    <tr><th>编号</th><th>需求</th><th>优先级</th><th>验收要点</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>R-01</td><td>时间筛选切换今天 / 本周 / 本月</td><td>P0</td><td>切换后概览与时间线数据同步刷新</td></tr>
+    <tr><td>R-02</td><td>记录概览展示当前筛选区间内的记录总数</td><td>P0</td><td>数字与列表条数一致</td></tr>
+    <tr><td>R-03</td><td>时间线按分类展示洗护、散步、体检等记录</td><td>P0</td><td>每条含时间、内容、宠物、可选照片</td></tr>
+    <tr><td>R-04</td><td>添加记录按钮，支持选择分类、时间、宠物、备注、照片</td><td>P0</td><td>提交后时间线与概览即时更新</td></tr>
+    <tr><td>R-05</td><td>本周散步目标卡展示目标次数与完成进度</td><td>P0</td><td>进度条与「已完成 / 目标」数值一致</td></tr>
+    <tr><td>R-06</td><td>小米手环联动条展示联动状态与运动记录开关</td><td>P0</td><td>开关关闭时不展示同步数据</td></tr>
+    <tr><td>R-07</td><td>联动开启后，散步目标自动同步手环运动数据</td><td>P0</td><td>同步提示文案展示本次同步次数与剩余次数</td></tr>
+    <tr><td>R-08</td><td>未授权手环时，点击联动条引导授权</td><td>P1</td><td>授权失败给出可理解的提示与重试入口</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-6-4">5.4 宠物账本</h2>
+<table>
+  <thead>
+    <tr><th>编号</th><th>需求</th><th>优先级</th><th>验收要点</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>L-01</td><td>展示本月支出总额</td><td>P0</td><td>与账单列表合计一致，按自然月统计</td></tr>
+    <tr><td>L-02</td><td>展示分类占比条与图例（粮食、医疗、用品等）</td><td>P0</td><td>占比之和为 100%，颜色与图例对应</td></tr>
+    <tr><td>L-03</td><td>账单列表按时间倒序展示</td><td>P0</td><td>每条含名称、分类、金额、时间</td></tr>
+    <tr><td>L-04</td><td>支持添加账单</td><td>P0</td><td>金额支持两位小数，分类必填</td></tr>
+    <tr><td>L-05</td><td>支持按月切换查看历史账单</td><td>P1</td><td>切换后总额、占比、列表同步刷新</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-6-5">5.5 我的</h2>
+<table>
+  <thead>
+    <tr><th>编号</th><th>需求</th><th>优先级</th><th>验收要点</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>M-01</td><td>展示用户头像、昵称与账号信息</td><td>P0</td><td>头像支持更换</td></tr>
+    <tr><td>M-02</td><td>展示累计记录数与累计支出</td><td>P0</td><td>与记录、账本数据一致</td></tr>
+    <tr><td>M-03</td><td>萌宠列表展示当前宠物，支持切换与编辑</td><td>P0</td><td>多宠用户可左右切换</td></tr>
+    <tr><td>M-04</td><td>「添加萌宠」入口</td><td>P0</td><td>必填名称、品种、出生日期，可选体重与照片</td></tr>
+    <tr><td>M-05</td><td>智能提醒设置</td><td>P0</td><td>可设置提醒时间、提前天数、免打扰时段</td></tr>
+    <tr><td>M-06</td><td>多人共养</td><td>P2</td><td>一期仅预留入口，二期实现</td></tr>
+    <tr><td>M-07</td><td>隐私与数据</td><td>P0</td><td>支持数据导出与账号注销</td></tr>
+    <tr><td>M-08</td><td>帮助与反馈</td><td>P1</td><td>支持提交反馈与查看常见问题</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-6-6">5.6 库存提示</h2>
+<p>库存提示用于管理消耗品的当前数量与购买入口，是首页「库存提醒条」的落地页。</p>
+<table>
+  <thead>
+    <tr><th>编号</th><th>需求</th><th>优先级</th><th>验收要点</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>S-01</td><td>消耗品列表展示名称、当前数量、单位、预计可用天数</td><td>P0</td><td>预计天数按 6.2 规则计算</td></tr>
+    <tr><td>S-02</td><td>支持新增消耗品</td><td>P0</td><td>必填名称、单位、当前数量，可选日均消耗量与购买链接</td></tr>
+    <tr><td>S-03</td><td>支持记录消耗（减少数量）</td><td>P0</td><td>数量为 0 时置灰并提示补货</td></tr>
+    <tr><td>S-04</td><td>支持保存订单链接</td><td>P0</td><td>链接需校验合法性，列表展示平台名称</td></tr>
+    <tr><td>S-05</td><td>一键打开订单链接</td><td>P0</td><td>优先唤起对应电商 App，否则使用系统浏览器</td></tr>
+    <tr><td>S-06</td><td>预计可用天数不超过 5 天时推送提醒</td><td>P0</td><td>每种消耗品每周最多提醒一次</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-6-7">5.7 提醒与推送</h2>
+<table>
+  <thead>
+    <tr><th>编号</th><th>需求</th><th>优先级</th><th>验收要点</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>N-01</td><td>待办到期前 30 分钟本地提醒</td><td>P0</td><td>用户可在设置中关闭</td></tr>
+    <tr><td>N-02</td><td>周期事项（驱虫、疫苗、体检）提前提醒</td><td>P0</td><td>提前天数可配置，默认 3 天</td></tr>
+    <tr><td>N-03</td><td>库存不足提醒</td><td>P0</td><td>见 S-06</td></tr>
+    <tr><td>N-04</td><td>推送通道按机型适配</td><td>P0</td><td>iOS 使用 APNs，Android 适配主流厂商通道</td></tr>
+  </tbody>
+</table>
+
+<h1 id="section-7">6. 业务规则</h1>
+
+<h2 id="section-7-1">6.1 待办状态机</h2>
+<table>
+  <thead>
+    <tr><th>状态</th><th>触发条件</th><th>展示</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>未完成</td><td>创建后默认状态</td><td>空心圆圈</td></tr>
+    <tr><td>已完成</td><td>用户勾选</td><td>实心对勾，标题弱化</td></tr>
+    <tr><td>已逾期</td><td>计划时间已过且未完成</td><td>辅助文案标红提示「已逾期」</td></tr>
+  </tbody>
+</table>
+<p>已完成与未完成可相互切换；已逾期状态在用户补勾后转为已完成。</p>
+
+<h2 id="section-7-2">6.2 库存预测规则</h2>
+<p>预计可用天数等于当前数量除以日均消耗量，结果向上取整。</p>
+<ul>
+  <li>日均消耗量来源优先级：用户手动设置 &gt; 最近 14 天实际消耗均值 &gt; 品类默认值。</li>
+  <li>无任何消耗数据且未设置时，展示「暂无预测」，不展示提醒条。</li>
+  <li>预测天数不超过 5 天展示首页库存提醒条；不超过 2 天时提醒文案升级为强提示。</li>
+</ul>
+
+<h2 id="section-7-3">6.3 宠物心情规则</h2>
+<p>心情为展示型数据，按当日数据推导，不要求用户手动填写。</p>
+<table>
+  <thead>
+    <tr><th>心情</th><th>判定条件</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>心情不错</td><td>当日待办完成率不低于 60%，或当日有散步记录</td></tr>
+    <tr><td>有点想你</td><td>当日无任何记录且连续陪伴未中断</td></tr>
+    <tr><td>需要关注</td><td>存在已逾期待办，或体重偏离基准值超过 10%</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-7-4">6.4 连续陪伴规则</h2>
+<ul>
+  <li>用户当日完成任一待办或新增任一记录，即视为当日陪伴。</li>
+  <li>连续天数按自然日累计；中断后从 1 重新开始。</li>
+  <li>补记历史记录不恢复已中断的连续天数。</li>
+</ul>
+
+<h2 id="section-7-5">6.5 散步目标与手环同步规则</h2>
+<ul>
+  <li>目标以「次」为单位，默认每周 12 次，可配置。</li>
+  <li>手环运动记录中，类型为步行或跑步且时长不低于 10 分钟的记录，计为 1 次散步。</li>
+  <li>同一自然日内多次运动可累计次数，但单日最多计 2 次。</li>
+  <li>手环同步为增量同步，已同步的记录不重复计数；同步时间展示为「已从手环同步 N 次」。</li>
+</ul>
+
+<h1 id="section-8">7. 非功能需求</h1>
+<table>
+  <thead>
+    <tr><th>类别</th><th>要求</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>兼容性</td><td>iOS 14 及以上；Android 9.0 及以上；适配主流分辨率与刘海屏安全区</td></tr>
+    <tr><td>性能</td><td>首页首屏渲染不超过 1.5 秒；列表滚动不低于 50 fps；冷启动不超过 2.5 秒</td></tr>
+    <tr><td>可用性</td><td>弱网下关键操作（勾选待办、添加记录）具备本地缓存与失败重试</td></tr>
+    <tr><td>隐私合规</td><td>遵循个人信息保护法；最小化采集权限；首次启动展示隐私政策；支持数据导出与注销</td></tr>
+    <tr><td>安全</td><td>密码加盐哈希存储；传输全程 HTTPS；令牌不落本地明文</td></tr>
+    <tr><td>无障碍</td><td>关键控件提供可读标签；文字对比度满足基本可读要求</td></tr>
+  </tbody>
+</table>
+
+<h1 id="section-9">8. 验收标准与数据指标</h1>
+
+<h2 id="section-9-1">8.1 功能验收</h2>
+<table>
+  <thead>
+    <tr><th>模块</th><th>验收标准</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>登录</td><td>两种登录模式可切换；「忘记密码？」仅在密码登录模式出现；未勾选协议时阻断登录</td></tr>
+    <tr><td>首页</td><td>宠物状态卡数据与各模块一致；待办勾选后状态与计数同步更新</td></tr>
+    <tr><td>日常记录</td><td>筛选切换数据正确；手环联动开启后散步次数自动同步且不重复计数</td></tr>
+    <tr><td>宠物账本</td><td>月度总额、分类占比与账单列表三者数值一致</td></tr>
+    <tr><td>我的</td><td>萌宠可添加与编辑；数据导出与注销流程可完整走通</td></tr>
+    <tr><td>库存提示</td><td>预测天数计算正确；订单链接可正常唤起</td></tr>
+  </tbody>
+</table>
+
+<h2 id="section-9-2">8.2 数据指标</h2>
+<table>
+  <thead>
+    <tr><th>指标</th><th>定义</th><th>一期目标</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>次日留存</td><td>首日新增用户次日打开比例</td><td>建立基线</td></tr>
+    <tr><td>7 日留存</td><td>首日新增用户第 7 日打开比例</td><td>建立基线</td></tr>
+    <tr><td>待办完成率</td><td>已完成待办数除以创建待办数</td><td>建立基线</td></tr>
+    <tr><td>记录渗透率</td><td>有记录行为的用户占比</td><td>建立基线</td></tr>
+    <tr><td>手环联动开通率</td><td>开通联动的用户除以进入记录页用户</td><td>建立基线</td></tr>
+  </tbody>
+</table>
+<p>说明：具体目标值需在灰度上线后依据实际基线确定，本期先建立观测口径。</p>
+
+<h1 id="section-10">9. 后续规划</h1>
+<table>
+  <thead>
+    <tr><th>版本</th><th>规划内容</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>二期</td><td>附近页：宠物医院与宠友集散点（地图浏览、距离排序、筛选、详情与导航）</td></tr>
+    <tr><td>二期</td><td>饮食搭配方案库：按年龄、体重、健康状态推荐喂食方案</td></tr>
+    <tr><td>二期</td><td>健康档案详情：体重曲线、疫苗与驱虫记录、就诊记录</td></tr>
+    <tr><td>三期</td><td>多人共养协作：成员权限、记录归属、提醒去重、花费分摊</td></tr>
+    <tr><td>三期</td><td>会员权益与电商导流</td></tr>
+  </tbody>
+</table>
+
+<h1 id="section-11">10. 附录</h1>
+
+<h2 id="section-11-1">10.1 术语表</h2>
+<table>
+  <thead>
+    <tr><th>术语</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>待办</td><td>需要在特定时间完成的照护事项，如洗澡、喂食、驱虫</td></tr>
+    <tr><td>记录</td><td>用户主动或自动产生的照护事件，如散步、体检、洗护</td></tr>
+    <tr><td>消耗品</td><td>会随使用减少的宠物用品，如猫粮、猫砂、冻干零食</td></tr>
+    <tr><td>连续陪伴</td><td>用户连续多日产生照护行为的累计天数</td></tr>
+    <tr><td>散步次数</td><td>满足时长与类型条件的运动记录折算值</td></tr>
+  </tbody>
+</table>
+
+</section>
+
+</body>
+</html>

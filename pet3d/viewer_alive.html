@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 萌宠 · 会动的金渐层</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:#FCFBFF;font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2E2A3D;overflow:hidden;}
+  #stage{position:fixed;inset:0;background:radial-gradient(circle at 50% 38%,#F3EEFF 0%,#FCFBFF 70%);}
+  canvas{display:block;width:100%;height:100%;}
+  .panel{position:fixed;left:20px;top:20px;width:268px;padding:18px;border-radius:20px;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(139,120,204,.16);}
+  .title{font-size:17px;font-weight:700;margin:0 0 4px;}
+  .sub{font-size:12px;color:#9992A8;margin:0 0 14px;line-height:1.6;}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  button{flex:1;min-width:72px;padding:9px 10px;border:0;border-radius:12px;background:#F4F1FB;color:#5B5370;font-size:13px;font-weight:600;cursor:pointer;transition:.18s;font-family:inherit;}
+  button:hover{background:#EAE4F8;}
+  button.on{background:#8B78CC;color:#fff;box-shadow:0 6px 14px rgba(139,120,204,.32);}
+  .label{font-size:11px;color:#A9A2BA;margin:12px 0 6px;letter-spacing:.04em;}
+  .stat{font-size:12px;color:#7C7590;line-height:1.7;}
+  .stat b{color:#2E2A3D;}
+  .tip{position:fixed;left:0;right:0;bottom:16px;text-align:center;font-size:12px;color:#B4AEC2;}
+  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:40px;text-align:center;font-size:14px;color:#B4546A;background:#FCFBFF;}
+</style>
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/" } }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+
+<div class="panel">
+  <p class="title">会动的金渐层</p>
+  <p class="sub">程序化蒙皮 · 无骨骼模型也能动<br>呼吸 / 摆尾 / 转头 / 抖耳 / 眨眼</p>
+  <div class="label">状态</div>
+  <div class="row" id="states">
+    <button data-s="idle" class="on">待机</button>
+    <button data-s="happy">开心</button>
+    <button data-s="sleep">睡觉</button>
+  </div>
+  <div class="label">动作</div>
+  <div class="row">
+    <button id="btnPet">摸摸头</button>
+    <button id="btnSpin">自动旋转</button>
+  </div>
+  <div class="stat" id="stat">加载中…</div>
+</div>
+
+<div class="tip">拖动旋转 · 滚轮缩放 · 点击猫咪摸头</div>
+<div id="err"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
+
+const params = new URLSearchParams(location.search);
+const FREEZE = params.has('t') ? parseFloat(params.get('t')) : null;
+const START_STATE = params.get('state') || 'idle';
+
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: FREEZE !== null });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 20);
+camera.position.set(0.15, 0.62, 2.25);
+// 可选相机覆盖：?cam=az,el,dist,ty  （方位角/仰角/距离/目标高度，单位：度）
+if (params.get('cam')) {
+  const [az, el, dist, ty] = params.get('cam').split(',').map(Number);
+  const a = (az || 0) * Math.PI / 180, e = (el || 0) * Math.PI / 180, d = dist || 2.25;
+  camera.position.set(Math.sin(a) * Math.cos(e) * d, (ty || 0.42) + Math.sin(e) * d, Math.cos(a) * Math.cos(e) * d);
+}
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.42, 0);
+if (params.get('cam') && params.get('cam').split(',').length > 3) controls.target.y = parseFloat(params.get('cam').split(',')[3]) || 0.42;
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = 1.2;
+controls.maxDistance = 3.6;
+controls.maxPolarAngle = Math.PI * 0.56;
+controls.update();
+
+const key = new THREE.DirectionalLight(0xffffff, 1.5);
+key.position.set(1.2, 2.2, 2.0);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xEDE6FF, 0.6);
+fill.position.set(-1.6, 0.9, 1.2);
+scene.add(fill);
+
+// 地面软阴影
+const shadowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(128, 128, 10, 128, 128, 126);
+  grd.addColorStop(0, 'rgba(120,104,170,0.34)');
+  grd.addColorStop(0.55, 'rgba(120,104,170,0.13)');
+  grd.addColorStop(1, 'rgba(120,104,170,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+})();
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.5, 1.5),
+  new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.set(0.02, 0.001, -0.05);
+scene.add(ground);
+
+// ---------- 程序化蒙皮着色器 ----------
+const uniforms = {
+  uTime: { value: 0 },
+  uBreath: { value: 0 },
+  uHead: { value: new THREE.Vector3() },   // x 俯仰, y 偏航, z 歪头
+  uEar: { value: new THREE.Vector2() },    // 左耳, 右耳
+  uTail: { value: new THREE.Vector3() },   // x 摆动, y 抬起
+  uBlink: { value: 0 },
+  uSmile: { value: 0 },
+  uSway: { value: 0 },
+  uBounce: { value: 0 },
+  uLidL: { value: new THREE.Color().setRGB(196 / 255, 160 / 255, 118 / 255, THREE.SRGBColorSpace) },
+  uLidR: { value: new THREE.Color().setRGB(202 / 255, 168 / 255, 126 / 255, THREE.SRGBColorSpace) },
+  // 实测眼眶包络（模型空间，连通域拟合）：左眼 x[-0.1423,-0.0709] y[0.6340,0.6947]；右眼 x[0.0116,0.0848] y[0.6339,0.6971]
+  uEyeL: { value: new THREE.Vector4(-0.1066, 0.6644, 0.0357, 0.0304) },
+  uEyeR: { value: new THREE.Vector4(0.0482, 0.6655, 0.0366, 0.0316) },
+  uEyeAng: { value: new THREE.Vector2(-18.3 * Math.PI / 180, 32.1 * Math.PI / 180) },
+  uDbg: { value: params.has('dbg') ? 1 : 0 },
+  uHeadC: { value: new THREE.Vector3(-0.03, 0.60, 0.02) },
+};
+
+const VERT_DECL = /* glsl */`
+uniform float uTime;
+uniform float uBreath;
+uniform vec3 uHead;
+uniform vec2 uEar;
+uniform vec3 uTail;
+uniform float uSway;
+uniform float uBounce;
+uniform vec3 uHeadC;
+varying vec3 vRest;
+varying vec3 vSmoothN;
+
+float sst(float a, float b, float x){ float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+vec3 rX(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(v.x, v.y * c - v.z * s, v.y * s + v.z * c); }
+vec3 rY(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c); }
+vec3 rZ(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(v.x * c - v.y * s, v.x * s + v.y * c, v.z); }
+
+float wTail(vec3 p){
+  float m = sst(0.235, 0.275, p.x) * (1.0 - sst(0.10, 0.15, p.y)) * (1.0 - sst(0.04, 0.10, p.z) * (1.0 - sst(0.27, 0.30, p.x)));
+  float t = clamp((p.z + 0.44) / 0.52, 0.0, 1.0);
+  return m * t;
+}
+float wHead(vec3 p){ return sst(0.44, 0.53, p.y); }
+float wEarL(vec3 p){ return sst(0.815, 0.86, p.y) * (1.0 - sst(-0.15, -0.10, p.x)); }
+float wEarR(vec3 p){ return sst(0.815, 0.86, p.y) * sst(0.05, 0.10, p.x); }
+float wBreath(vec3 p){ return sst(0.10, 0.20, p.y) * (1.0 - sst(0.40, 0.50, p.y)); }
+
+vec3 deformPos(vec3 p){
+  float bw = wBreath(p);
+  vec2 bc = vec2(-0.02, -0.10);
+  p.xz = bc + (p.xz - bc) * (1.0 + uBreath * bw * 0.030);
+  p.y += uBreath * bw * 0.004;
+
+  float tw = wTail(p);
+  if (tw > 0.0001) {
+    vec3 tp = vec3(0.27, 0.05, -0.44);
+    vec3 d = p - tp;
+    d = rY(d, uTail.x * tw);
+    d = rX(d, -uTail.y * tw);
+    p = tp + d;
+  }
+
+  float eL = wEarL(p), eR = wEarR(p);
+  if (eL > 0.0001) { vec3 ep = vec3(-0.19, 0.835, 0.15); vec3 d = p - ep; d = rZ(d, uEar.x * eL); d = rX(d, uEar.x * 0.5 * eL); p = ep + d; }
+  if (eR > 0.0001) { vec3 ep = vec3(0.13, 0.835, 0.15); vec3 d = p - ep; d = rZ(d, -uEar.y * eR); d = rX(d, uEar.y * 0.5 * eR); p = ep + d; }
+
+  float hw = wHead(p);
+  if (hw > 0.0001) {
+    vec3 hp = vec3(-0.028, 0.46, 0.02);
+    vec3 d = p - hp;
+    d = rY(d, uHead.y * hw);
+    d = rX(d, uHead.x * hw);
+    d = rZ(d, uHead.z * hw);
+    p = hp + d;
+  }
+
+  p = rY(p, uSway);
+  p.y += uBounce * sst(0.0, 0.25, p.y);
+  return p;
+}
+
+vec3 deformNrm(vec3 n, vec3 p){
+  float tw = wTail(p);
+  if (tw > 0.0001) { n = rY(n, uTail.x * tw); n = rX(n, -uTail.y * tw); }
+  float eL = wEarL(p), eR = wEarR(p);
+  if (eL > 0.0001) { n = rZ(n, uEar.x * eL); n = rX(n, uEar.x * 0.5 * eL); }
+  if (eR > 0.0001) { n = rZ(n, -uEar.y * eR); n = rX(n, uEar.y * 0.5 * eR); }
+  float hw = wHead(p);
+  if (hw > 0.0001) { n = rY(n, uHead.y * hw); n = rX(n, uHead.x * hw); n = rZ(n, uHead.z * hw); }
+  n = rY(n, uSway);
+  return n;
+}
+`;
+
+const FRAG_DECL = /* glsl */`
+uniform float uBlink;
+uniform float uSmile;
+uniform vec3 uLidL;
+uniform vec3 uLidR;
+uniform vec4 uEyeL;   // 中心 xy, 半径 xy
+uniform vec4 uEyeR;
+uniform vec2 uEyeAng; // 主轴角（弧度）
+uniform float uDbg;
+varying vec3 vRest;
+varying vec3 vSmoothN;
+float gLid = 0.0;
+float gLash = 0.0;
+float gShade = 0.0;
+float gRegion = 0.0;
+float gEyePix = 0.0;
+vec3 gLidCol = vec3(0.0);
+
+// 返回归一化椭圆坐标 d（主轴对齐），e 为椭圆距离
+float eyeCoord(vec4 eye, float ang, vec3 rest, out vec2 d){
+  d = rest.xy - eye.xy;
+  float ca = cos(ang), sa = sin(ang);
+  d = vec2(d.x * ca + d.y * sa, -d.x * sa + d.y * ca) / eye.zw;
+  return length(d);
+}
+
+// base = 当前像素的贴图底色（线性空间）
+void eyeLid(vec4 eye, float ang, vec3 lidCol, vec3 base){
+  if (vRest.z < 0.26) return;
+  vec2 d;
+  float e = eyeCoord(eye, ang, vRest, d);
+  // 眼眶遮罩：按实测包络的椭圆，全覆盖（眼皮是画上去的，不能只补深色像素）
+  float region = 1.0 - smoothstep(1.16, 1.52, e);
+  if (region <= 0.0) return;
+
+  // 贴图颜色识别只用于让边缘更贴合真实眼线轮廓
+  float lum = dot(base, vec3(0.2126, 0.7152, 0.0722));
+  float green = smoothstep(0.0, 0.010, base.g - max(base.r, base.b) * 1.02);
+  float dark = 1.0 - smoothstep(0.030, 0.110, lum);
+  float eyePix = clamp(max(green, dark), 0.0, 1.0);
+  gRegion = max(gRegion, region);
+  gEyePix = max(gEyePix, eyePix * region);
+
+  // 上眼睑下移：uBlink 0→1 时覆盖线从眼眶上方移到下方
+  float lidEdge = mix(1.55, -1.65, max(uBlink, uSmile));
+  float cover = region * smoothstep(lidEdge - 0.12, lidEdge + 0.12, d.y);
+
+  // 睫毛线：闭眼是下弧（︶），笑眼是上拱（︵）
+  float closedArc = 0.10 - 0.46 * (1.0 - d.x * d.x);
+  float smileArc  = -0.44 + 0.56 * (1.0 - d.x * d.x);
+  float lash = mix(closedArc, smileArc, uSmile);
+  float amt = smoothstep(0.08, 0.34, max(uBlink, uSmile));
+  float inside = 1.0 - smoothstep(0.92, 1.14, e);
+  float taper = sqrt(max(0.0, 1.0 - d.x * d.x * 0.85));
+  float line = inside * (1.0 - smoothstep(0.0, 0.080 * taper + 0.02, abs(d.y - lash))) * amt;
+  // 睫毛线上方一点阴影，让眼皮有厚度
+  float shade = inside * (1.0 - smoothstep(0.0, 0.50, abs(d.y - lash - 0.18))) * amt * 0.16;
+
+  // 眼皮颜色：上深下浅，模拟眼窝阴影
+  vec3 c = lidCol * mix(0.90, 1.04, smoothstep(0.8, -0.8, d.y));
+  if (cover > gLid) gLidCol = c;
+  gLid = max(gLid, cover);
+  gLash = max(gLash, line);
+  gShade = max(gShade, shade);
+}
+`;
+
+function patchMaterial(mat) {
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\n' + VERT_DECL)
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = deformNrm(objectNormal, position);')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;\ntransformed = deformPos(transformed);\nvec3 sn = normalize(position - uHeadC);\nsn = deformNrm(sn, position);\nvSmoothN = normalize(normalMatrix * sn);');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\n' + FRAG_DECL)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+  gLid = 0.0; gLash = 0.0; gShade = 0.0; gLidCol = vec3(0.0); gRegion = 0.0; gEyePix = 0.0;
+  eyeLid(uEyeL, uEyeAng.x, uLidL, diffuseColor.rgb);
+  eyeLid(uEyeR, uEyeAng.y, uLidR, diffuseColor.rgb);
+  if (uDbg > 0.5) {
+    // 调试：红=眼眶区域, 绿=识别到的眼球像素, 蓝=覆盖
+    diffuseColor.rgb = vec3(gRegion * 0.5, gEyePix, gLid);
+  } else {
+    diffuseColor.rgb = mix(diffuseColor.rgb, gLidCol, gLid);
+    diffuseColor.rgb *= 1.0 - gShade;
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.030, 0.018, 0.012), gLash * 0.92);
+  }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.92, gLid);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, normalize(vSmoothN), gLid * 0.92));');
+  };
+  mat.needsUpdate = true;
+}
+
+// ---------- 状态机 ----------
+const PRESET = {
+  idle:  { breath: 1.0, tailSway: 0.36, tailLift: 0.16, yaw: 0.10, pitch: 0.02, roll: 0.05, ear: 0.30, smile: 0, blink: 'auto', bounce: 0 },
+  happy: { breath: 1.2, tailSway: 0.52, tailLift: 0.20, yaw: 0.06, pitch: -0.04, roll: 0.13, ear: 0.35, smile: 1, blink: 'closed', bounce: 1 },
+  sleep: { breath: 1.7, tailSway: 0.04, tailLift: 0.02, yaw: 0.0, pitch: 0.20, roll: 0.06, ear: 0.05, smile: 0, blink: 'closed', bounce: 0 },
+};
+const cur = { ...PRESET.idle };
+let state = START_STATE;
+let petT = -10;
+let autoSpin = false;
+let blinkT = 2.0, blinkDur = 0;
+
+function lerp(a, b, k) { return a + (b - a) * k; }
+
+const statEl = document.getElementById('stat');
+const clock = new THREE.Clock();
+let t = FREEZE !== null ? FREEZE : 0;
+let last = performance.now();
+let fpsAcc = 0, fpsN = 0, fps = 0;
+
+function update(dt) {
+  const p = PRESET[state];
+  const k = FREEZE !== null ? 1 : Math.min(1, dt * 4.5);
+  for (const key of ['breath', 'tailSway', 'tailLift', 'yaw', 'pitch', 'roll', 'ear', 'smile', 'bounce']) cur[key] = lerp(cur[key], p[key], k);
+
+  const pet = Math.max(0, 1 - (t - petT) / 1.6);
+  const petE = pet > 0 ? Math.sin(pet * Math.PI) : 0;
+
+  const breath = Math.sin(t * 1.9) * 0.5 + 0.5;
+  uniforms.uBreath.value = breath * cur.breath;
+
+  const tailWave = Math.sin(t * (state === 'happy' ? 5.2 : 1.7)) * 0.5 + 0.5;
+  uniforms.uTail.value.set(
+    cur.tailSway * (0.35 + tailWave) + petE * 0.45 * (0.5 + 0.5 * Math.sin(t * 9)),
+    cur.tailLift * (0.6 + 0.4 * Math.sin(t * 1.3 + 1.0)) + petE * 0.25
+  );
+
+  const lookX = Math.sin(t * 0.43) * 0.6 + Math.sin(t * 0.19 + 1.7) * 0.4;
+  const lookY = Math.sin(t * 0.31 + 0.6);
+  uniforms.uHead.value.set(
+    cur.pitch + lookY * 0.03 - petE * 0.10,
+    cur.yaw * lookX + petE * 0.05,
+    cur.roll * Math.sin(t * 0.52 + 0.4) + petE * 0.16
+  );
+
+  const twitch = Math.pow(Math.max(0, Math.sin(t * 0.9 + 0.3)), 14);
+  const twitch2 = Math.pow(Math.max(0, Math.sin(t * 0.67 + 2.1)), 18);
+  uniforms.uEar.value.set(
+    cur.ear * twitch + petE * 0.35 * (0.5 + 0.5 * Math.sin(t * 16)),
+    cur.ear * twitch2 + petE * 0.30 * (0.5 + 0.5 * Math.sin(t * 14 + 1))
+  );
+
+  // 眨眼
+  let blink = 0;
+  if (p.blink === 'closed') blink = 1;
+  else if (FREEZE !== null) {
+    // 冻结/逐帧模式下用固定时间表，保证录制可复现
+    const period = 3.3, phase = 1.5;
+    const k = Math.floor((t - phase) / period);
+    const bt = t - (phase + k * period);
+    blink = (k >= 0 && bt >= 0 && bt < 0.20) ? Math.sin(bt / 0.20 * Math.PI) : 0;
+  }
+  else {
+    blinkT -= dt;
+    if (blinkT <= 0) { blinkDur = 0.16; blinkT = 2.4 + Math.random() * 3.2; }
+    if (blinkDur > 0) { blinkDur -= dt; blink = Math.sin(Math.min(1, (0.16 - blinkDur) / 0.16) * Math.PI); }
+  }
+  blink = Math.max(blink, petE > 0.35 ? 1 : 0);
+  if (params.has('blink')) blink = parseFloat(params.get('blink'));
+  if (params.has('pet')) {
+    // 冻结模式下模拟"摸摸头"：petE 取给定相位
+    const pe = Math.sin(parseFloat(params.get('pet')) * Math.PI);
+    uniforms.uHead.value.x -= pe * 0.10;
+    uniforms.uHead.value.z += pe * 0.16;
+    uniforms.uEar.value.x += pe * 0.35 * 0.5;
+    uniforms.uTail.value.x += pe * 0.45 * 0.5;
+    uniforms.uTail.value.y += pe * 0.25;
+  }
+  uniforms.uBlink.value = blink;
+  uniforms.uSmile.value = cur.smile * (petE > 0.35 ? Math.max(cur.smile, 1) : 1);
+
+  uniforms.uSway.value = Math.sin(t * 0.37) * 0.02;
+  uniforms.uBounce.value = cur.bounce * Math.abs(Math.sin(t * 5.2)) * 0.012;
+  uniforms.uTime.value = t;
+}
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+const loader = new GLTFLoader();
+const modelUrl = params.get('model') || 'adult/model_lite.glb';
+loader.load(modelUrl, (gltf) => {
+  let tris = 0;
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    // 把节点变换烘焙进几何体，使着色器直接工作在模型空间
+    o.updateWorldMatrix(true, false);
+    const g = o.geometry.clone();
+    g.applyMatrix4(o.matrixWorld);
+    const baked = new THREE.Mesh(g, o.material);
+    baked.name = 'pet';
+    scene.add(baked);
+    tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    if (Array.isArray(baked.material)) baked.material.forEach(patchMaterial);
+    else patchMaterial(baked.material);
+  });
+  document.getElementById('btnSpin').classList.toggle('on', autoSpin);
+  window.__ready = true;
+  window.__tris = Math.round(tris);
+  statEl.innerHTML = '三角面 <b>' + Math.round(tris).toLocaleString() + '</b><br>当前状态 <b>' + ({ idle: '待机', happy: '开心', sleep: '睡觉' })[state] + '</b>';
+}, undefined, (e) => {
+  const el = document.getElementById('err');
+  el.style.display = 'flex';
+  el.textContent = '模型加载失败：' + (e && e.message ? e.message : e);
+  window.__ready = false;
+});
+
+function frame() {
+  const now = performance.now();
+  const dt = FREEZE !== null ? 0 : Math.min(0.05, (now - last) / 1000);
+  last = now;
+  t += dt;
+  if (autoSpin) { const a = dt * 0.6; const x = camera.position.x - controls.target.x, z = camera.position.z - controls.target.z; camera.position.x = controls.target.x + x * Math.cos(a) - z * Math.sin(a); camera.position.z = controls.target.z + x * Math.sin(a) + z * Math.cos(a); }
+  update(dt);
+  controls.update();
+  renderer.render(scene, camera);
+  fpsAcc += dt; fpsN++;
+  if (fpsAcc > 0.5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; window.__fps = Math.round(fps); }
+  window.__t = t;
+  requestAnimationFrame(frame);
+}
+frame();
+
+// ---------- 交互 ----------
+function setState(s) {
+  state = s;
+  document.querySelectorAll('#states button').forEach((b) => b.classList.toggle('on', b.dataset.s === s));
+  if (window.__ready) statEl.innerHTML = '三角面 <b>' + window.__tris.toLocaleString() + '</b><br>当前状态 <b>' + ({ idle: '待机', happy: '开心', sleep: '睡觉' })[s] + '</b>';
+}
+document.querySelectorAll('#states button').forEach((b) => b.addEventListener('click', () => setState(b.dataset.s)));
+document.getElementById('btnPet').addEventListener('click', () => { petT = t; });
+document.getElementById('btnSpin').addEventListener('click', (e) => { autoSpin = !autoSpin; e.currentTarget.classList.toggle('on', autoSpin); });
+let downPos = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { downPos = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!downPos) return;
+  if (Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]) < 6) petT = t;
+  downPos = null;
+});
+window.__setState = setState;
+window.__pet = () => { petT = t; };
+// 逐帧步进：用于确定性录制（dt 秒）
+window.__step = (dt) => {
+  t += dt;
+  update(dt);
+  controls.update();
+  renderer.render(scene, camera);
+  window.__t = t;
+  return t;
+};
+window.__render = () => { update(0); controls.update(); renderer.render(scene, camera); };
+window.__hideGround = () => { ground.visible = false; };
+</script>
+</body>
+</html>

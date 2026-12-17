@@ -1,0 +1,3 @@
+t0=I("__BOARD__",{"type":"frame","name":"标题区","layout":"vertical","width":"fill_container","height":"hug_contents","gap":8})
+t1=I(t0,{"type":"text","name":"主标题","content":"爪印日记 · 标志设计规范","fontSize":34,"fontName":{"family":"Noto Sans SC","style":"Bold"},"fill":"#2E2621"})
+t2=I(t0,{"type":"text","name":"副标题","content":"徽章式线稿标志：圆环内，猫与狗系着领结，从摊开的日记本上沿探头。橙色圆环与书页承载「记录」，深咖剪影承载「猫狗」。","fontSize":14,"fontName":{"family":"Noto Sans SC","style":"Regular"},"fill":"#65564A","width":"fill_container"})

@@ -1,0 +1,419 @@
+{"_meta":{"nodes":418,"resolvedComponents":0,"propertyMaps":0}}
+{"id":"3:25","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"3:446","type":"TEXT","characters":"连续陪伴 26 天 · 12月9日","name":"日期"}
+{"id":"3:447","type":"TEXT","characters":"早上好，铲屎官","name":"问候语"}
+{"id":"3:454","type":"TEXT","characters":"元宝","name":"宠物名字"}
+{"id":"3:456","type":"TEXT","characters":"3岁","name":"年龄"}
+{"id":"3:457","type":"TEXT","characters":"金渐层","name":"品种"}
+{"id":"3:568","type":"TEXT","characters":"心情不错","name":"心情状态"}
+{"id":"3:461","type":"TEXT","characters":"目前体重","name":"体重标签"}
+{"id":"3:462","type":"TEXT","characters":"4.2kg","name":"体重数值"}
+{"id":"3:464","type":"TEXT","characters":"今日待办","name":"待办标签"}
+{"id":"3:465","type":"TEXT","characters":"3项","name":"待办数值"}
+{"id":"3:467","type":"TEXT","characters":"今日记录","name":"记录标签"}
+{"id":"3:468","type":"TEXT","characters":"2条","name":"记录数值"}
+{"id":"3:471","type":"TEXT","characters":"智能提醒","name":"提醒类型文字"}
+{"id":"3:472","type":"TEXT","characters":"按当前食量，猫粮还能吃 3 天","name":"库存提醒内容"}
+{"id":"3:473","type":"TEXT","characters":"去补充","name":"补充库存入口"}
+{"id":"3:478","type":"TEXT","characters":"提醒事项","name":"提醒事项"}
+{"id":"3:482","type":"TEXT","characters":"饮食搭配","name":"饮食搭配"}
+{"id":"3:486","type":"TEXT","characters":"库存提示","name":"库存提示"}
+{"id":"3:490","type":"TEXT","characters":"健康档案","name":"健康档案"}
+{"id":"7:238","type":"TEXT","characters":"养宠知识","name":"知识标签文字"}
+{"id":"7:240","type":"TEXT","characters":"猫咪换粮要慢慢过渡","name":"知识标题"}
+{"id":"7:241","type":"TEXT","characters":"3 分钟 · 7 天换粮法 · 12 人在学","name":"知识副标题"}
+{"id":"3:505","type":"TEXT","characters":"今日待办","name":"今日待办标题"}
+{"id":"3:506","type":"TEXT","characters":"查看全部","name":"查看全部待办"}
+{"id":"3:512","type":"TEXT","characters":"洗澡","name":"洗澡"}
+{"id":"3:513","type":"TEXT","characters":"朵朵 · 昨天 15:00 · 已逾期","name":"洗澡时间"}
+{"id":"3:519","type":"TEXT","characters":"喂食","name":"喂食"}
+{"id":"3:520","type":"TEXT","characters":"朵朵 · 今天 20:00","name":"喂食时间"}
+{"id":"3:526","type":"TEXT","characters":"驱虫","name":"驱虫"}
+{"id":"3:527","type":"TEXT","characters":"朵朵 · 今天 21:00 · 已完成","name":"驱虫时间"}
+{"id":"3:532","type":"TEXT","characters":"添加一个新的待办事项","name":"添加待办文字"}
+{"id":"3:242","type":"TEXT","characters":"首页","name":"标签文字"}
+{"id":"3:245","type":"TEXT","characters":"记录","name":"标签文字"}
+{"id":"3:248","type":"TEXT","characters":"账本","name":"标签文字"}
+{"id":"3:251","type":"TEXT","characters":"我的","name":"标签文字"}
+{"id":"3:40","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"3:253","type":"TEXT","characters":"日常记录","name":"标题"}
+{"id":"3:254","type":"TEXT","characters":"把每一天的小事都记下来","name":"副标题"}
+{"id":"3:257","type":"TEXT","characters":"今天","name":"标签"}
+{"id":"3:259","type":"TEXT","characters":"本周","name":"标签"}
+{"id":"3:261","type":"TEXT","characters":"本月","name":"标签"}
+{"id":"3:264","type":"TEXT","characters":"18","name":"数字"}
+{"id":"3:265","type":"TEXT","characters":"条本周记录","name":"说明"}
+{"id":"3:267","type":"TEXT","characters":"散步 9 次   洗护 4 次","name":"散步"}
+{"id":"3:268","type":"TEXT","characters":"就医 1 次   饮食 4 次","name":"就医"}
+{"id":"3:270","type":"TEXT","characters":"最近动态","name":"标题"}
+{"id":"3:271","type":"TEXT","characters":"全部类型","name":"筛选"}
+{"id":"3:277","type":"TEXT","characters":"洗护 · 泡沫浴","name":"标题"}
+{"id":"3:278","type":"TEXT","characters":"12月8日 · 在家完成，吹毛很配合","name":"详情"}
+{"id":"3:284","type":"TEXT","characters":"傍晚散步 · 45 分钟","name":"标题"}
+{"id":"3:285","type":"TEXT","characters":"12月7日 · 静安公园，遇到两只柯基","name":"详情"}
+{"id":"3:291","type":"TEXT","characters":"年度体检 · 指标正常","name":"标题"}
+{"id":"3:292","type":"TEXT","characters":"12月3日 · 安心宠物医院，体重 4.2kg","name":"详情"}
+{"id":"3:295","type":"TEXT","characters":"添加一条记录","name":"按钮文字"}
+{"id":"3:431","type":"TEXT","characters":"本周散步目标","name":"标题"}
+{"id":"3:432","type":"TEXT","characters":"9 / 12 次","name":"进度"}
+{"id":"3:435","type":"TEXT","characters":"已从手环同步 9 次，再散步 3 次达成","name":"同步提示"}
+{"id":"3:685","type":"TEXT","characters":"小米手环联动","name":"联动标题"}
+{"id":"3:686","type":"TEXT","characters":"运动记录已开启，散步目标自动同步至手机","name":"联动说明"}
+{"id":"3:299","type":"TEXT","characters":"首页","name":"标签文字"}
+{"id":"3:302","type":"TEXT","characters":"记录","name":"标签文字"}
+{"id":"3:305","type":"TEXT","characters":"账本","name":"标签文字"}
+{"id":"3:308","type":"TEXT","characters":"我的","name":"标签文字"}
+{"id":"3:55","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"3:310","type":"TEXT","characters":"宠物账本","name":"标题"}
+{"id":"3:312","type":"TEXT","characters":"12月","name":"月份文字"}
+{"id":"3:314","type":"TEXT","characters":"本月支出","name":"标签"}
+{"id":"3:315","type":"TEXT","characters":"¥ 1,286.50","name":"金额"}
+{"id":"3:316","type":"TEXT","characters":"较上月增加 8.2%","name":"对比"}
+{"id":"3:323","type":"TEXT","characters":"粮食","name":"名称"}
+{"id":"3:324","type":"TEXT","characters":"¥ 720","name":"金额"}
+{"id":"3:326","type":"TEXT","characters":"医疗","name":"名称"}
+{"id":"3:327","type":"TEXT","characters":"¥ 386","name":"金额"}
+{"id":"3:329","type":"TEXT","characters":"用品","name":"名称"}
+{"id":"3:330","type":"TEXT","characters":"¥ 180","name":"金额"}
+{"id":"3:332","type":"TEXT","characters":"最近账单","name":"标题"}
+{"id":"3:333","type":"TEXT","characters":"查看全部","name":"全部"}
+{"id":"3:339","type":"TEXT","characters":"进口猫粮 2kg","name":"名称"}
+{"id":"3:340","type":"TEXT","characters":"12月6日 · 粮食","name":"日期"}
+{"id":"3:341","type":"TEXT","characters":"-¥ 268","name":"金额"}
+{"id":"3:347","type":"TEXT","characters":"年度体检套餐","name":"名称"}
+{"id":"3:348","type":"TEXT","characters":"12月3日 · 医疗","name":"日期"}
+{"id":"3:349","type":"TEXT","characters":"-¥ 386","name":"金额"}
+{"id":"3:355","type":"TEXT","characters":"豆腐猫砂 6L","name":"名称"}
+{"id":"3:356","type":"TEXT","characters":"11月30日 · 用品","name":"日期"}
+{"id":"3:357","type":"TEXT","characters":"-¥ 89","name":"金额"}
+{"id":"3:441","type":"TEXT","characters":"冻干零食礼盒","name":"名称"}
+{"id":"3:442","type":"TEXT","characters":"11月28日 · 粮食","name":"日期"}
+{"id":"3:443","type":"TEXT","characters":"-¥ 158","name":"金额"}
+{"id":"3:361","type":"TEXT","characters":"首页","name":"标签文字"}
+{"id":"3:364","type":"TEXT","characters":"记录","name":"标签文字"}
+{"id":"3:367","type":"TEXT","characters":"账本","name":"标签文字"}
+{"id":"3:370","type":"TEXT","characters":"我的","name":"标签文字"}
+{"id":"3:70","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"3:372","type":"TEXT","characters":"我的","name":"标题"}
+{"id":"3:373","type":"TEXT","characters":"编辑资料","name":"编辑资料"}
+{"id":"3:377","type":"TEXT","characters":"梨梨","name":"昵称"}
+{"id":"3:378","type":"TEXT","characters":"养宠第 428 天 · 上海静安","name":"养宠天数"}
+{"id":"3:382","type":"TEXT","characters":"186 条","name":"数值"}
+{"id":"3:383","type":"TEXT","characters":"日常记录","name":"说明"}
+{"id":"3:385","type":"TEXT","characters":"¥ 8,620","name":"数值"}
+{"id":"3:386","type":"TEXT","characters":"累计支出","name":"说明"}
+{"id":"3:388","type":"TEXT","characters":"我的萌宠","name":"标题"}
+{"id":"3:389","type":"TEXT","characters":"管理","name":"管理"}
+{"id":"3:394","type":"TEXT","characters":"朵朵","name":"名字"}
+{"id":"3:395","type":"TEXT","characters":"英国短毛猫 · 2岁3个月","name":"品种"}
+{"id":"3:399","type":"TEXT","characters":"添加萌宠","name":"添加文字"}
+{"id":"25:19","type":"TEXT","characters":"天上繁星","name":"标题"}
+{"id":"25:20","type":"TEXT","characters":"3 只小动物在星空里，继续陪着你","name":"副标题"}
+{"id":"3:402","type":"TEXT","characters":"智能提醒","name":"名称"}
+{"id":"3:406","type":"TEXT","characters":"多人共养","name":"名称"}
+{"id":"3:410","type":"TEXT","characters":"隐私与数据","name":"名称"}
+{"id":"3:414","type":"TEXT","characters":"帮助与反馈","name":"名称"}
+{"id":"3:419","type":"TEXT","characters":"首页","name":"标签文字"}
+{"id":"3:422","type":"TEXT","characters":"记录","name":"标签文字"}
+{"id":"3:425","type":"TEXT","characters":"账本","name":"标签文字"}
+{"id":"3:428","type":"TEXT","characters":"我的","name":"标签文字"}
+{"id":"7:37","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"7:53","type":"TEXT","characters":"铲屎官日记","name":"品牌标签文字"}
+{"id":"7:54","type":"TEXT","characters":"记录你和毛孩子的\n每一个小日常","name":"品牌主张"}
+{"id":"7:63","type":"TEXT","characters":"欢迎回来","name":"欢迎标题"}
+{"id":"7:64","type":"TEXT","characters":"登录后同步你和宠物的全部记录","name":"欢迎说明"}
+{"id":"7:113","type":"TEXT","characters":"验证码登录","name":"验证码登录文字"}
+{"id":"7:115","type":"TEXT","characters":"密码登录","name":"密码登录文字"}
+{"id":"7:67","type":"TEXT","characters":"手机号","name":"手机号标签"}
+{"id":"7:69","type":"TEXT","characters":"+86","name":"区号"}
+{"id":"7:71","type":"TEXT","characters":"138 0021 7788","name":"手机号内容"}
+{"id":"7:74","type":"TEXT","characters":"验证码","name":"验证码标签"}
+{"id":"7:78","type":"TEXT","characters":"请输入 6 位验证码","name":"验证码占位"}
+{"id":"7:80","type":"TEXT","characters":"获取验证码","name":"获取验证码文字"}
+{"id":"7:82","type":"TEXT","characters":"登录","name":"登录文字"}
+{"id":"7:87","type":"TEXT","characters":"已阅读并同意《用户协议》与《隐私政策》","name":"协议文案"}
+{"id":"7:92","type":"TEXT","characters":"其他登录方式","name":"分割文案"}
+{"id":"7:109","type":"TEXT","characters":"还没有账号？","name":"注册提示"}
+{"id":"7:110","type":"TEXT","characters":"立即注册","name":"注册入口"}
+{"id":"7:126","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"7:207","type":"TEXT","characters":"铲屎官日记","name":"品牌标签文字"}
+{"id":"7:185","type":"TEXT","characters":"记录你和毛孩子的\n每一个小日常","name":"品牌主张"}
+{"id":"7:148","type":"TEXT","characters":"欢迎回来","name":"欢迎标题"}
+{"id":"7:149","type":"TEXT","characters":"登录后同步你和宠物的全部记录","name":"欢迎说明"}
+{"id":"7:208","type":"TEXT","characters":"验证码登录","name":"验证码登录文字"}
+{"id":"7:209","type":"TEXT","characters":"密码登录","name":"密码登录文字"}
+{"id":"7:194","type":"TEXT","characters":"手机号","name":"手机号标签"}
+{"id":"7:210","type":"TEXT","characters":"+86","name":"区号"}
+{"id":"7:212","type":"TEXT","characters":"138 0021 7788","name":"手机号内容"}
+{"id":"7:213","type":"TEXT","characters":"密码","name":"密码标签"}
+{"id":"7:230","type":"TEXT","characters":"忘记密码？","name":"忘记密码入口"}
+{"id":"7:221","type":"TEXT","characters":"请输入登录密码","name":"密码占位"}
+{"id":"7:198","type":"TEXT","characters":"登录","name":"登录文字"}
+{"id":"7:200","type":"TEXT","characters":"已阅读并同意《用户协议》与《隐私政策》","name":"协议文案"}
+{"id":"7:202","type":"TEXT","characters":"其他登录方式","name":"分割文案"}
+{"id":"7:157","type":"TEXT","characters":"还没有账号？","name":"注册提示"}
+{"id":"7:158","type":"TEXT","characters":"立即注册","name":"注册入口"}
+{"id":"25:25","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"25:40","type":"TEXT","characters":"天上繁星","name":"页面标题"}
+{"id":"25:47","type":"TEXT","characters":"3 只小动物在星空里，继续陪着你","name":"副标题"}
+{"id":"25:79","type":"TEXT","characters":"点一颗星，听听它的故事","name":"操作提示"}
+{"id":"25:86","type":"TEXT","characters":"豆豆","name":"豆豆"}
+{"id":"25:92","type":"TEXT","characters":"团子","name":"团子"}
+{"id":"25:98","type":"TEXT","characters":"奶糖","name":"奶糖"}
+{"id":"25:106","type":"TEXT","characters":"豆豆","name":"名称"}
+{"id":"25:108","type":"TEXT","characters":"橘猫","name":"品种"}
+{"id":"25:109","type":"TEXT","characters":"2013.04.02 — 2025.11.18","name":"日期"}
+{"id":"25:110","type":"TEXT","characters":"陪伴 12 年 7 个月","name":"陪伴时长"}
+{"id":"25:112","type":"TEXT","characters":"128","name":"次数"}
+{"id":"25:113","type":"TEXT","characters":"已点亮","name":"次数说明"}
+{"id":"25:118","type":"TEXT","characters":"点亮","name":"点亮文字"}
+{"id":"25:122","type":"TEXT","characters":"留言","name":"留言文字"}
+{"id":"25:124","type":"TEXT","characters":"全部星星","name":"全部星星"}
+{"id":"25:125","type":"TEXT","characters":"3 颗 · 共 392 次点亮","name":"星星数量"}
+{"id":"25:129","type":"TEXT","characters":"豆豆","name":"豆豆"}
+{"id":"25:130","type":"TEXT","characters":"128 次点亮","name":"豆豆点亮数"}
+{"id":"25:133","type":"TEXT","characters":"团子","name":"团子"}
+{"id":"25:134","type":"TEXT","characters":"146 次点亮","name":"团子点亮数"}
+{"id":"25:137","type":"TEXT","characters":"奶糖","name":"奶糖"}
+{"id":"25:138","type":"TEXT","characters":"118 次点亮","name":"奶糖点亮数"}
+{"id":"25:141","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"25:156","type":"TEXT","characters":"豆豆的星星","name":"页面标题"}
+{"id":"25:167","type":"TEXT","characters":"豆豆","name":"名称"}
+{"id":"25:169","type":"TEXT","characters":"橘猫","name":"品种"}
+{"id":"25:170","type":"TEXT","characters":"2013.04.02 — 2025.11.18","name":"日期"}
+{"id":"25:173","type":"TEXT","characters":"4,618","name":"陪伴值"}
+{"id":"25:174","type":"TEXT","characters":"陪伴天数","name":"陪伴说明"}
+{"id":"25:176","type":"TEXT","characters":"128","name":"点亮值"}
+{"id":"25:177","type":"TEXT","characters":"被点亮","name":"点亮说明"}
+{"id":"25:179","type":"TEXT","characters":"24","name":"留言值"}
+{"id":"25:180","type":"TEXT","characters":"条留言","name":"留言说明"}
+{"id":"25:185","type":"TEXT","characters":"它的故事","name":"故事标题"}
+{"id":"25:186","type":"TEXT","characters":"编辑","name":"编辑故事"}
+{"id":"25:187","type":"TEXT","characters":"它总爱在午后趴在窗台上晒太阳，听见开罐声就一路小跑过来。十二年零七个月，谢谢你把最好的时光都给了我。","name":"故事正文"}
+{"id":"25:190","type":"TEXT","characters":"爱晒太阳","name":"习惯一文字"}
+{"id":"25:192","type":"TEXT","characters":"听得懂开罐声","name":"习惯二文字"}
+{"id":"25:194","type":"TEXT","characters":"怕打雷","name":"习惯三文字"}
+{"id":"25:196","type":"TEXT","characters":"留言 24","name":"留言标题"}
+{"id":"25:197","type":"TEXT","characters":"查看全部","name":"查看全部"}
+{"id":"25:202","type":"TEXT","characters":"妈妈","name":"留言人"}
+{"id":"25:203","type":"TEXT","characters":"今天 21:14","name":"留言时间"}
+{"id":"25:204","type":"TEXT","characters":"今天路过宠物店，看到和它花纹一样的小橘猫，突然很想你。","name":"留言正文"}
+{"id":"25:209","type":"TEXT","characters":"爸爸","name":"留言人二"}
+{"id":"25:210","type":"TEXT","characters":"12 月 7 日","name":"留言时间二"}
+{"id":"25:211","type":"TEXT","characters":"阳台的猫窝还留着，晒得到太阳。","name":"留言正文二"}
+{"id":"25:217","type":"TEXT","characters":"点亮","name":"点亮文字"}
+{"id":"25:222","type":"TEXT","characters":"写留言","name":"写留言文字"}
+{"id":"25:231","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"25:234","type":"TEXT","characters":"天上繁星","name":"页面标题"}
+{"id":"25:236","type":"TEXT","characters":"3 只小动物在星空里，继续陪着你","name":"副标题"}
+{"id":"25:238","type":"TEXT","characters":"点一颗星，听听它的故事","name":"操作提示"}
+{"id":"25:292","type":"TEXT","characters":"豆豆","name":"豆豆"}
+{"id":"25:294","type":"TEXT","characters":"团子","name":"团子"}
+{"id":"25:296","type":"TEXT","characters":"奶糖","name":"奶糖"}
+{"id":"25:336","type":"TEXT","characters":"豆豆","name":"名称"}
+{"id":"25:340","type":"TEXT","characters":"橘猫","name":"品种"}
+{"id":"25:319","type":"TEXT","characters":"2013.04.02 — 2025.11.18","name":"日期"}
+{"id":"25:320","type":"TEXT","characters":"陪伴 12 年 7 个月","name":"陪伴时长"}
+{"id":"25:321","type":"TEXT","characters":"128","name":"次数"}
+{"id":"25:322","type":"TEXT","characters":"已点亮","name":"次数说明"}
+{"id":"25:324","type":"TEXT","characters":"点亮","name":"点亮文字"}
+{"id":"25:326","type":"TEXT","characters":"留言","name":"留言文字"}
+{"id":"25:303","type":"TEXT","characters":"全部星星","name":"全部星星"}
+{"id":"25:304","type":"TEXT","characters":"3 颗 · 共 392 次点亮","name":"星星数量"}
+{"id":"25:328","type":"TEXT","characters":"豆豆","name":"豆豆"}
+{"id":"25:329","type":"TEXT","characters":"128 次点亮","name":"豆豆点亮数"}
+{"id":"25:331","type":"TEXT","characters":"团子","name":"团子"}
+{"id":"25:332","type":"TEXT","characters":"146 次点亮","name":"团子点亮数"}
+{"id":"25:334","type":"TEXT","characters":"奶糖","name":"奶糖"}
+{"id":"25:335","type":"TEXT","characters":"118 次点亮","name":"奶糖点亮数"}
+{"id":"25:438","type":"TEXT","characters":"已为豆豆点亮","name":"弹层标题"}
+{"id":"25:439","type":"TEXT","characters":"第 129 次点亮 · 今晚 21:14","name":"点亮信息"}
+{"id":"25:440","type":"TEXT","characters":"它收到了你的想念，今晚的星星更亮了一点。","name":"寄语"}
+{"id":"25:442","type":"TEXT","characters":"写留言","name":"写留言文字"}
+{"id":"25:444","type":"TEXT","characters":"再点一次","name":"再点一次文字"}
+{"id":"25:347","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"25:350","type":"TEXT","characters":"豆豆的星星","name":"页面标题"}
+{"id":"25:382","type":"TEXT","characters":"豆豆","name":"名称"}
+{"id":"25:402","type":"TEXT","characters":"橘猫","name":"品种"}
+{"id":"25:354","type":"TEXT","characters":"2013.04.02 — 2025.11.18","name":"日期"}
+{"id":"25:403","type":"TEXT","characters":"4,618","name":"陪伴值"}
+{"id":"25:404","type":"TEXT","characters":"陪伴天数","name":"陪伴说明"}
+{"id":"25:405","type":"TEXT","characters":"128","name":"点亮值"}
+{"id":"25:406","type":"TEXT","characters":"被点亮","name":"点亮说明"}
+{"id":"25:407","type":"TEXT","characters":"24","name":"留言值"}
+{"id":"25:408","type":"TEXT","characters":"条留言","name":"留言说明"}
+{"id":"25:388","type":"TEXT","characters":"它的故事","name":"故事标题"}
+{"id":"25:389","type":"TEXT","characters":"编辑","name":"编辑故事"}
+{"id":"25:358","type":"TEXT","characters":"它总爱在午后趴在窗台上晒太阳，听见开罐声就一路小跑过来。十二年零七个月，谢谢你把最好的时光都给了我。","name":"故事正文"}
+{"id":"25:409","type":"TEXT","characters":"爱晒太阳","name":"习惯一文字"}
+{"id":"25:410","type":"TEXT","characters":"听得懂开罐声","name":"习惯二文字"}
+{"id":"25:411","type":"TEXT","characters":"怕打雷","name":"习惯三文字"}
+{"id":"25:393","type":"TEXT","characters":"留言 24","name":"留言标题"}
+{"id":"25:394","type":"TEXT","characters":"查看全部","name":"查看全部"}
+{"id":"25:420","type":"TEXT","characters":"妈妈","name":"留言人"}
+{"id":"25:421","type":"TEXT","characters":"今天 21:14","name":"留言时间"}
+{"id":"25:413","type":"TEXT","characters":"今天路过宠物店，看到和它花纹一样的小橘猫，突然很想你。","name":"留言正文"}
+{"id":"25:422","type":"TEXT","characters":"爸爸","name":"留言人二"}
+{"id":"25:423","type":"TEXT","characters":"12 月 7 日","name":"留言时间二"}
+{"id":"25:415","type":"TEXT","characters":"阳台的猫窝还留着，晒得到太阳。","name":"留言正文二"}
+{"id":"25:417","type":"TEXT","characters":"点亮","name":"点亮文字"}
+{"id":"25:419","type":"TEXT","characters":"写留言","name":"写留言文字"}
+{"id":"25:450","type":"TEXT","characters":"给豆豆留言","name":"面板标题"}
+{"id":"25:454","type":"TEXT","characters":"今天想对它说点什么…","name":"输入提示"}
+{"id":"25:457","type":"TEXT","characters":"想你了","name":"快捷一文字"}
+{"id":"25:459","type":"TEXT","characters":"今天也乖乖的","name":"快捷二文字"}
+{"id":"25:461","type":"TEXT","characters":"谢谢你陪我","name":"快捷三文字"}
+{"id":"25:474","type":"TEXT","characters":"发送","name":"发送文字"}
+{"id":"25:477","type":"TEXT","characters":"05 星空视图 · 入口来自「我的 - 天上繁星」","name":"标注·星空视图"}
+{"id":"25:478","type":"TEXT","characters":"06 纪念卡详情 · 点星进入","name":"标注·纪念卡"}
+{"id":"25:479","type":"TEXT","characters":"07 点亮成功态 · 点击「点亮」后","name":"标注·点亮成功"}
+{"id":"25:480","type":"TEXT","characters":"08 留言面板 · 点击「留言 / 写留言」后","name":"标注·留言面板"}
+{"id":"25:487","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"25:512","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"25:559","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"25:585","type":"TEXT","characters":"铲屎官日记","name":"品牌名"}
+{"id":"25:586","type":"TEXT","characters":"记录你和毛孩子的每一个小日常","name":"品牌主张"}
+{"id":"25:593","type":"TEXT","characters":"9:41","name":"时间"}
+{"id":"25:619","type":"TEXT","characters":"铲屎官日记","name":"品牌名"}
+{"id":"25:620","type":"TEXT","characters":"记录你和毛孩子的每一个小日常","name":"品牌主张"}
+{"id":"25:632","type":"TEXT","characters":"09 启动 01 · 爪印落下（0–350ms）","name":"标注·启动01"}
+{"id":"25:633","type":"TEXT","characters":"10 启动 02 · 徽标成形（350–800ms）","name":"标注·启动02"}
+{"id":"25:634","type":"TEXT","characters":"11 启动 03 · 猫探头 + 品牌名（800–1300ms）","name":"标注·启动03"}
+{"id":"25:635","type":"TEXT","characters":"12 启动 04 · 加载完成，淡入首页（1300–1900ms）","name":"标注·启动04"}
+{"id":"25:636","type":"TEXT","characters":"13 启动动画 · 动效规范（供开发参考）","name":"标注·动效规范"}
+{"id":"25:638","type":"TEXT","characters":"启动动画 · 动效规范","name":"标题"}
+{"id":"25:639","type":"TEXT","characters":"仅首次启动播放，总时长 1.9s，播完淡入首页。","name":"副标题"}
+{"id":"25:641","type":"TEXT","characters":"01 · 0–350ms 爪印落下","name":"条目标题一"}
+{"id":"25:642","type":"TEXT","characters":"爪印 scale 1.6 → 1.0、opacity 0 → 1，ease-out；内外两圈涟漪同步向外扩散并淡出。","name":"条目描述一"}
+{"id":"25:644","type":"TEXT","characters":"02 · 350–800ms 徽标成形","name":"条目标题二"}
+{"id":"25:645","type":"TEXT","characters":"爪印收缩成圆形徽标，紫色渐变淡入，猫脸自下而上滑入 12px；四角装饰爪印错峰淡入。","name":"条目描述二"}
+{"id":"25:647","type":"TEXT","characters":"03 · 800–1300ms 猫探头","name":"条目标题三"}
+{"id":"25:648","type":"TEXT","characters":"徽标上移 26px，两只爪子从徽标下沿弹出（scale 0.6 → 1，带轻微回弹），品牌名与主张淡入并上移 8px。","name":"条目描述三"}
+{"id":"25:650","type":"TEXT","characters":"04 · 1300–1900ms 加载完成","name":"条目标题四"}
+{"id":"25:651","type":"TEXT","characters":"加载点走完最后一格，徽标缩小到 96px 并上移，首页骨架卡自下而上淡入，随后整屏淡出进入首页。","name":"条目描述四"}
+{"id":"25:653","type":"TEXT","characters":"通用规则","name":"通用规则标题"}
+{"id":"25:654","type":"TEXT","characters":"缓动统一 cubic-bezier(0.22, 1, 0.36, 1)；点击任意位置可跳过直接进入首页；仅首次安装启动播放，设置内提供「重播启动动画」入口；系统开启「减弱动态效果」时改为静态徽标页。","name":"通用规则正文"}
+{"id":"34:3","type":"TEXT","characters":"宠物识别 · 色系方案库","name":"主标题"}
+{"id":"34:4","type":"TEXT","characters":"根据识别到的宠物类型与被毛颜色自动匹配配色。6 套方案均已通过 WCAG 对比度校验，可直接替换现有奶油橙主题。","name":"副标题"}
+{"id":"34:21","type":"TEXT","characters":"奶油橙","name":"色系名"}
+{"id":"34:22","type":"TEXT","characters":"橘猫 · 柴犬 · 柯基 · 金毛","name":"适用宠物"}
+{"id":"34:23","type":"TEXT","characters":"暖黄 / 橘色被毛，默认主题","name":"毛色特征"}
+{"id":"34:26","type":"TEXT","characters":"页面底\n#FFFBF5","name":"色值"}
+{"id":"34:28","type":"TEXT","characters":"浅底\n#FDF1E4","name":"色值"}
+{"id":"34:30","type":"TEXT","characters":"品牌主色\n#C96A22","name":"色值"}
+{"id":"34:32","type":"TEXT","characters":"品牌深\n#8F4416","name":"色值"}
+{"id":"34:34","type":"TEXT","characters":"品牌浅\n#E8955A","name":"色值"}
+{"id":"34:36","type":"TEXT","characters":"文字主\n#3A2F28","name":"色值"}
+{"id":"34:38","type":"TEXT","characters":"文字次\n#65564A","name":"色值"}
+{"id":"34:40","type":"TEXT","characters":"强调色\n#5F9E78","name":"色值"}
+{"id":"34:44","type":"TEXT","characters":"主按钮","name":"按钮文字"}
+{"id":"34:46","type":"TEXT","characters":"次按钮","name":"按钮文字"}
+{"id":"34:49","type":"TEXT","characters":"3 岁","name":"标签文字"}
+{"id":"34:51","type":"TEXT","characters":"心情不错","name":"标签文字"}
+{"id":"34:57","type":"TEXT","characters":"洗澡","name":"标题"}
+{"id":"34:58","type":"TEXT","characters":"朵朵 · 今天 15:00","name":"副标题"}
+{"id":"34:59","type":"TEXT","characters":"已完成","name":"状态"}
+{"id":"34:61","type":"TEXT","characters":"本周散步目标 9 / 12 次","name":"进度标题"}
+{"id":"34:66","type":"TEXT","characters":"燕麦米","name":"色系名"}
+{"id":"34:67","type":"TEXT","characters":"白猫 · 萨摩耶 · 比熊 · 银渐层","name":"适用宠物"}
+{"id":"34:68","type":"TEXT","characters":"白色 / 奶油色被毛","name":"毛色特征"}
+{"id":"34:71","type":"TEXT","characters":"页面底\n#FCFAF6","name":"色值"}
+{"id":"34:73","type":"TEXT","characters":"浅底\n#F6EFE4","name":"色值"}
+{"id":"34:75","type":"TEXT","characters":"品牌主色\n#9E7348","name":"色值"}
+{"id":"34:77","type":"TEXT","characters":"品牌深\n#7A5430","name":"色值"}
+{"id":"34:79","type":"TEXT","characters":"品牌浅\n#D9B98F","name":"色值"}
+{"id":"34:81","type":"TEXT","characters":"文字主\n#3A322A","name":"色值"}
+{"id":"34:83","type":"TEXT","characters":"文字次\n#65594C","name":"色值"}
+{"id":"34:85","type":"TEXT","characters":"强调色\n#5F8F9E","name":"色值"}
+{"id":"34:89","type":"TEXT","characters":"主按钮","name":"按钮文字"}
+{"id":"34:91","type":"TEXT","characters":"次按钮","name":"按钮文字"}
+{"id":"34:94","type":"TEXT","characters":"3 岁","name":"标签文字"}
+{"id":"34:96","type":"TEXT","characters":"心情不错","name":"标签文字"}
+{"id":"34:102","type":"TEXT","characters":"洗澡","name":"标题"}
+{"id":"34:103","type":"TEXT","characters":"朵朵 · 今天 15:00","name":"副标题"}
+{"id":"34:104","type":"TEXT","characters":"已完成","name":"状态"}
+{"id":"34:106","type":"TEXT","characters":"本周散步目标 9 / 12 次","name":"进度标题"}
+{"id":"34:111","type":"TEXT","characters":"豆沙粉","name":"色系名"}
+{"id":"34:112","type":"TEXT","characters":"布偶 · 兔 · 仓鼠 · 粉色鼻头","name":"适用宠物"}
+{"id":"34:113","type":"TEXT","characters":"粉鼻 / 淡粉 / 浅色长毛","name":"毛色特征"}
+{"id":"34:116","type":"TEXT","characters":"页面底\n#FFF9F8","name":"色值"}
+{"id":"34:118","type":"TEXT","characters":"浅底\n#FDEDEE","name":"色值"}
+{"id":"34:120","type":"TEXT","characters":"品牌主色\n#BE5F76","name":"色值"}
+{"id":"34:122","type":"TEXT","characters":"品牌深\n#97435A","name":"色值"}
+{"id":"34:124","type":"TEXT","characters":"品牌浅\n#E8A9B5","name":"色值"}
+{"id":"34:126","type":"TEXT","characters":"文字主\n#3A2B2E","name":"色值"}
+{"id":"34:128","type":"TEXT","characters":"文字次\n#6A565A","name":"色值"}
+{"id":"34:130","type":"TEXT","characters":"强调色\n#B8862F","name":"色值"}
+{"id":"34:134","type":"TEXT","characters":"主按钮","name":"按钮文字"}
+{"id":"34:136","type":"TEXT","characters":"次按钮","name":"按钮文字"}
+{"id":"34:139","type":"TEXT","characters":"3 岁","name":"标签文字"}
+{"id":"34:141","type":"TEXT","characters":"心情不错","name":"标签文字"}
+{"id":"34:147","type":"TEXT","characters":"洗澡","name":"标题"}
+{"id":"34:148","type":"TEXT","characters":"朵朵 · 今天 15:00","name":"副标题"}
+{"id":"34:149","type":"TEXT","characters":"已完成","name":"状态"}
+{"id":"34:151","type":"TEXT","characters":"本周散步目标 9 / 12 次","name":"进度标题"}
+{"id":"34:156","type":"TEXT","characters":"雾蓝灰","name":"色系名"}
+{"id":"34:157","type":"TEXT","characters":"英短蓝猫 · 边牧 · 灰猫 · 哈士奇","name":"适用宠物"}
+{"id":"34:158","type":"TEXT","characters":"灰蓝 / 银灰被毛","name":"毛色特征"}
+{"id":"34:161","type":"TEXT","characters":"页面底\n#F8FAFC","name":"色值"}
+{"id":"34:163","type":"TEXT","characters":"浅底\n#E9F0F7","name":"色值"}
+{"id":"34:165","type":"TEXT","characters":"品牌主色\n#4A769E","name":"色值"}
+{"id":"34:167","type":"TEXT","characters":"品牌深\n#345C80","name":"色值"}
+{"id":"34:169","type":"TEXT","characters":"品牌浅\n#9CBBD6","name":"色值"}
+{"id":"34:171","type":"TEXT","characters":"文字主\n#26303A","name":"色值"}
+{"id":"34:173","type":"TEXT","characters":"文字次\n#52606D","name":"色值"}
+{"id":"34:175","type":"TEXT","characters":"强调色\n#C96A22","name":"色值"}
+{"id":"34:179","type":"TEXT","characters":"主按钮","name":"按钮文字"}
+{"id":"34:181","type":"TEXT","characters":"次按钮","name":"按钮文字"}
+{"id":"34:184","type":"TEXT","characters":"3 岁","name":"标签文字"}
+{"id":"34:186","type":"TEXT","characters":"心情不错","name":"标签文字"}
+{"id":"34:192","type":"TEXT","characters":"洗澡","name":"标题"}
+{"id":"34:193","type":"TEXT","characters":"朵朵 · 今天 15:00","name":"副标题"}
+{"id":"34:194","type":"TEXT","characters":"已完成","name":"状态"}
+{"id":"34:196","type":"TEXT","characters":"本周散步目标 9 / 12 次","name":"进度标题"}
+{"id":"34:201","type":"TEXT","characters":"苔藓绿","name":"色系名"}
+{"id":"34:202","type":"TEXT","characters":"鹦鹉 · 龟 · 蜥蜴 · 龙猫","name":"适用宠物"}
+{"id":"34:203","type":"TEXT","characters":"绿色 / 异宠 · 小宠","name":"毛色特征"}
+{"id":"34:206","type":"TEXT","characters":"页面底\n#F8FAF8","name":"色值"}
+{"id":"34:208","type":"TEXT","characters":"浅底\n#E7F1E9","name":"色值"}
+{"id":"34:210","type":"TEXT","characters":"品牌主色\n#4A7C5C","name":"色值"}
+{"id":"34:212","type":"TEXT","characters":"品牌深\n#345C44","name":"色值"}
+{"id":"34:214","type":"TEXT","characters":"品牌浅\n#9CC4A8","name":"色值"}
+{"id":"34:216","type":"TEXT","characters":"文字主\n#263029","name":"色值"}
+{"id":"34:218","type":"TEXT","characters":"文字次\n#4F5E54","name":"色值"}
+{"id":"34:220","type":"TEXT","characters":"强调色\n#C96A22","name":"色值"}
+{"id":"34:224","type":"TEXT","characters":"主按钮","name":"按钮文字"}
+{"id":"34:226","type":"TEXT","characters":"次按钮","name":"按钮文字"}
+{"id":"34:229","type":"TEXT","characters":"3 岁","name":"标签文字"}
+{"id":"34:231","type":"TEXT","characters":"心情不错","name":"标签文字"}
+{"id":"34:237","type":"TEXT","characters":"洗澡","name":"标题"}
+{"id":"34:238","type":"TEXT","characters":"朵朵 · 今天 15:00","name":"副标题"}
+{"id":"34:239","type":"TEXT","characters":"已完成","name":"状态"}
+{"id":"34:241","type":"TEXT","characters":"本周散步目标 9 / 12 次","name":"进度标题"}
+{"id":"34:246","type":"TEXT","characters":"焦糖咖","name":"色系名"}
+{"id":"34:247","type":"TEXT","characters":"玄猫 · 德牧 · 巧克力色 · 泰迪","name":"适用宠物"}
+{"id":"34:248","type":"TEXT","characters":"黑色 / 深棕被毛","name":"毛色特征"}
+{"id":"34:251","type":"TEXT","characters":"页面底\n#FBF8F5","name":"色值"}
+{"id":"34:253","type":"TEXT","characters":"浅底\n#F3EAE1","name":"色值"}
+{"id":"34:255","type":"TEXT","characters":"品牌主色\n#8A5A3C","name":"色值"}
+{"id":"34:257","type":"TEXT","characters":"品牌深\n#6B4229","name":"色值"}
+{"id":"34:259","type":"TEXT","characters":"品牌浅\n#C9A283","name":"色值"}
+{"id":"34:261","type":"TEXT","characters":"文字主\n#2E2621","name":"色值"}
+{"id":"34:263","type":"TEXT","characters":"文字次\n#5C5049","name":"色值"}
+{"id":"34:265","type":"TEXT","characters":"强调色\n#5A9671","name":"色值"}
+{"id":"34:269","type":"TEXT","characters":"主按钮","name":"按钮文字"}
+{"id":"34:271","type":"TEXT","characters":"次按钮","name":"按钮文字"}
+{"id":"34:274","type":"TEXT","characters":"3 岁","name":"标签文字"}
+{"id":"34:276","type":"TEXT","characters":"心情不错","name":"标签文字"}
+{"id":"34:282","type":"TEXT","characters":"洗澡","name":"标题"}
+{"id":"34:283","type":"TEXT","characters":"朵朵 · 今天 15:00","name":"副标题"}
+{"id":"34:284","type":"TEXT","characters":"已完成","name":"状态"}
+{"id":"34:286","type":"TEXT","characters":"本周散步目标 9 / 12 次","name":"进度标题"}
+{"id":"34:7","type":"TEXT","characters":"识别映射规则","name":"规则标题"}
+{"id":"34:10","type":"TEXT","characters":"优先级 1 · 被毛主色","name":"规则标题"}
+{"id":"34:11","type":"TEXT","characters":"决定品牌主色与深浅两档","name":"规则说明"}
+{"id":"34:13","type":"TEXT","characters":"优先级 2 · 宠物类型","name":"规则标题"}
+{"id":"34:14","type":"TEXT","characters":"决定强调色与卡片浅底","name":"规则说明"}
+{"id":"34:16","type":"TEXT","characters":"优先级 3 · 无法识别","name":"规则标题"}
+{"id":"34:17","type":"TEXT","characters":"回退默认奶油橙方案","name":"规则说明"}
+{"id":"34:18","type":"TEXT","characters":"6 套方案的品牌主色在页面底上对比度均 ≥ 3.5:1，主按钮白字 ≥ 3.0:1，正文文字 ≥ 12:1，次要文字 ≥ 5:1。","name":"校验说明"}

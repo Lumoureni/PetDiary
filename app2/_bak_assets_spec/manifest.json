@@ -1,0 +1,114 @@
+[
+  {
+    "key": "home",
+    "title": "01 首页",
+    "shots": 41,
+    "blur": 13,
+    "spread": 4,
+    "nodes": 565
+  },
+  {
+    "key": "record",
+    "title": "02 日常记录",
+    "shots": 25,
+    "blur": 4,
+    "spread": 0,
+    "nodes": 398
+  },
+  {
+    "key": "ledger",
+    "title": "03 宠物账本",
+    "shots": 24,
+    "blur": 6,
+    "spread": 0,
+    "nodes": 379
+  },
+  {
+    "key": "mine",
+    "title": "04 我的",
+    "shots": 26,
+    "blur": 4,
+    "spread": 0,
+    "nodes": 404
+  },
+  {
+    "key": "login-code",
+    "title": "00 登录 · 验证码登录",
+    "shots": 21,
+    "blur": 7,
+    "spread": 3,
+    "nodes": 333
+  },
+  {
+    "key": "login-pwd",
+    "title": "00 登录 · 密码登录",
+    "shots": 23,
+    "blur": 7,
+    "spread": 3,
+    "nodes": 335
+  },
+  {
+    "key": "star",
+    "title": "05 繁星 · 星空视图",
+    "shots": 24,
+    "blur": 0,
+    "spread": 0,
+    "nodes": 310
+  },
+  {
+    "key": "star-detail",
+    "title": "06 繁星 · 纪念卡详情",
+    "shots": 14,
+    "blur": 0,
+    "spread": 0,
+    "nodes": 252
+  },
+  {
+    "key": "star-lit",
+    "title": "07 繁星 · 点亮成功",
+    "shots": 30,
+    "blur": 0,
+    "spread": 0,
+    "nodes": 358
+  },
+  {
+    "key": "star-msg",
+    "title": "08 繁星 · 留言面板",
+    "shots": 21,
+    "blur": 0,
+    "spread": 0,
+    "nodes": 349
+  },
+  {
+    "key": "splash-1",
+    "title": "09 启动 · 01 爪印落下",
+    "shots": 6,
+    "blur": 0,
+    "spread": 0,
+    "nodes": 59
+  },
+  {
+    "key": "splash-2",
+    "title": "10 启动 · 02 徽标成形",
+    "shots": 13,
+    "blur": 1,
+    "spread": 1,
+    "nodes": 58
+  },
+  {
+    "key": "splash-3",
+    "title": "11 启动 · 03 猫探头",
+    "shots": 13,
+    "blur": 1,
+    "spread": 1,
+    "nodes": 87
+  },
+  {
+    "key": "splash-4",
+    "title": "12 启动 · 04 加载完成",
+    "shots": 14,
+    "blur": 1,
+    "spread": 1,
+    "nodes": 107
+  }
+]

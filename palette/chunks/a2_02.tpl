@@ -1,0 +1,6 @@
+pv2=I("__CARD2__",{"type":"frame","name":"组件预览","layout":"vertical","width":"fill_container","height":"hug_contents","gap":10,"padding":14,"fill":"#FFFFFF","cornerRadius":16,"stroke":"#EDE4D6","strokeWeight":1})
+br2=I(pv2,{"type":"frame","name":"按钮行","layout":"horizontal","width":"fill_container","height":"hug_contents","gap":8})
+bp2=I(br2,{"type":"frame","name":"主按钮","layout":"horizontal","width":"fill_container","height":40,"cornerRadius":20,"primaryAxisAlignItems":"CENTER","counterAxisAlignItems":"CENTER","fills":[{"type":"GRADIENT_LINEAR","gradientStops":[{"color":{"r":0.6196,"g":0.451,"b":0.2824,"a":1},"position":0,"boundVariables":{}},{"color":{"r":0.4784,"g":0.3294,"b":0.1882,"a":1},"position":1,"boundVariables":{}}],"gradientTransform":[[1,0,0],[0,1,0]],"opacity":1,"visible":true,"blendMode":"NORMAL"}]})
+bpt2=I(bp2,{"type":"text","name":"按钮文字","content":"主按钮","fontSize":13,"fontName":{"family":"Noto Sans SC","style":"Bold"},"fill":"#FFFFFF"})
+bg2=I(br2,{"type":"frame","name":"次按钮","layout":"horizontal","width":"fill_container","height":40,"cornerRadius":20,"primaryAxisAlignItems":"CENTER","counterAxisAlignItems":"CENTER","fill":"#F6EFE4"})
+bgt2=I(bg2,{"type":"text","name":"按钮文字","content":"次按钮","fontSize":13,"fontName":{"family":"Noto Sans SC","style":"Bold"},"fill":"#9E7348"})

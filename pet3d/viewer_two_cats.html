@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 萌宠预览 · 两只金渐层</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:#FCFBFF;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2E2A3D;}
+  .wrap{display:flex;height:100%;gap:0;}
+  .col{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .col + .col{border-left:1px solid #EDE9F5;}
+  .head{padding:18px 24px 12px;}
+  .name{font-size:18px;font-weight:700;margin:0 0 4px;}
+  .meta{font-size:12px;color:#9992A8;margin:0;}
+  model-viewer{flex:1;width:100%;min-height:0;background:radial-gradient(circle at 50% 40%,#F3EEFF 0%,#FCFBFF 72%);}
+  .tip{position:fixed;left:0;right:0;bottom:14px;text-align:center;font-size:12px;color:#B4AEC2;}
+</style>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="col">
+    <div class="head">
+      <p class="name">金渐层小猫</p>
+      <p class="meta">黄绿色眼睛 · 约 50 万面 · PBR 材质</p>
+    </div>
+    <model-viewer src="kitten/model.glb" camera-controls auto-rotate rotation-per-second="30deg" shadow-intensity="0.6" exposure="1.1" alt="金渐层小猫3D模型"></model-viewer>
+  </div>
+  <div class="col">
+    <div class="head">
+      <p class="name">金渐层成年猫</p>
+      <p class="meta">绿色眼睛 · 约 50 万面 · PBR 材质</p>
+    </div>
+    <model-viewer src="adult/model.glb" camera-controls auto-rotate rotation-per-second="30deg" shadow-intensity="0.6" exposure="1.1" alt="金渐层成年猫3D模型"></model-viewer>
+  </div>
+</div>
+<div class="tip">拖动旋转 · 滚轮缩放 · 两侧可分别操作</div>
+</body>
+</html>

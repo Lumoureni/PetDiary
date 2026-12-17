@@ -1,0 +1,10 @@
+import { readFileSync } from 'fs';
+const s = readFileSync('C:/Users/Administrator/WorkBuddy/2026-12-09-10-09-14/app/dist/index.html', 'utf8');
+const noSpace = (s.match(/filter:blur\(/g) || []).length;
+const spaced = (s.match(/filter: +blur\(/g) || []).length;
+const any = (s.match(/filter: *blur\(/g) || []).length;
+console.log('正则 filter:blur(        ->', noSpace);
+console.log('正则 filter: +blur(      ->', spaced);
+console.log('正则 filter: *blur( (容错)->', any);
+console.log('声明数 = 28 内联 + 5 规则 = 33；实例数 = 44（需渲染层）');
+console.log('=> 即便正则容错空格，也只得', any, '条声明，仍拿不到 44');
