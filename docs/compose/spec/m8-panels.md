@@ -2,7 +2,7 @@
 feature: m8-panels
 status: delivered
 updated: 2026-12-18
-source: feature/m8-panels
+source: main
 ---
 
 # M8 派生面板批量实现（P-01~P-22 + TD-02 + TD-05）
