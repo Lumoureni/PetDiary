@@ -79,39 +79,46 @@ class Root extends StatefulWidget {
 }
 
 class _RootState extends State<Root> {
-  int _stage = 0; // 0 启动 / 1 登录 / 2 主界面
+  /// 启动动画是否完成；登录/主界面由 store.loggedIn 派生（注销/退出自动回登录页）
+  bool _splashDone = false;
 
   @override
   Widget build(BuildContext context) {
-    Widget body;
-    Color fill;
-    switch (_stage) {
-      case 0:
-        fill = const Color(0xFFFFFBF5);
-        body = SplashScreen(
-          specs: widget.specs,
-          onDone: () => setState(() => _stage = widget.store.loggedIn ? 2 : 1),
+    return ListenableBuilder(
+      listenable: widget.store,
+      builder: (context, _) {
+        Widget body;
+        Color fill;
+        final stage = !_splashDone ? 0 : (widget.store.loggedIn ? 2 : 1);
+        switch (stage) {
+          case 0:
+            fill = const Color(0xFFFFFBF5);
+            body = SplashScreen(
+              specs: widget.specs,
+              onDone: () => setState(() => _splashDone = true),
+            );
+            break;
+          case 1:
+            fill = const Color(0xFFFEF9F2);
+            body = LoginScreen(
+              specs: widget.specs,
+              store: widget.store,
+              onLogin: () => setState(() {}),
+            );
+            break;
+          default:
+            fill = const Color(0xFFFDF7F0);
+            body = MainShell(
+              specs: widget.specs,
+              store: widget.store,
+              onLogout: () => widget.store.logout(),
+            );
+        }
+        return Scaffold(
+          backgroundColor: fill,
+          body: DesignFrame(fill: fill, child: body),
         );
-        break;
-      case 1:
-        fill = const Color(0xFFFEF9F2);
-        body = LoginScreen(
-          specs: widget.specs,
-          store: widget.store,
-          onLogin: () => setState(() => _stage = 2),
-        );
-        break;
-      default:
-        fill = const Color(0xFFFDF7F0);
-        body = MainShell(
-          specs: widget.specs,
-          store: widget.store,
-          onLogout: () => setState(() => _stage = 1),
-        );
-    }
-    return Scaffold(
-      backgroundColor: fill,
-      body: DesignFrame(fill: fill, child: body),
+      },
     );
   }
 }

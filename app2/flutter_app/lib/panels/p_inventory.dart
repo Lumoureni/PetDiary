@@ -10,9 +10,12 @@ import 'panel_router.dart';
 /// 未定义操作一律 [zyToast]（V-2）。
 
 /// 数量展示：整数不带小数位，否则保留一位。
-String _fmtQty(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
-
-bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+String _fmtQty(double v) {
+  if (v == v.roundToDouble()) return v.toStringAsFixed(0);
+  // 保留有效小数（6.25 → 6.25，0.60 → 0.6），避免预填丢精度（S-03/S-04）
+  final s = v.toStringAsFixed(4);
+  return s.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+}
 
 // ---------------- P-17 库存提示（列表） ----------------
 
@@ -383,19 +386,23 @@ Future<void> showInventoryEditSheet(BuildContext context, Store store, Inventory
 /// P-20 消息提醒：本地生成提醒列表（库存预测 ≤5 天的消耗品 + 今日/逾期未完成待办各一条），
 /// ZyRow 展示标题 + 时间文案，空态 [ZyEmpty('暂无新消息')]。
 Future<void> showMessageSheet(BuildContext context, Store store) async {
+  // H-02：打开消息面板即标记已读（首页铃铛红点随之消失）
+  store.markMessagesSeen();
+  final msgs = store.buildMessages();
   final rows = <Widget>[];
-  for (final it in store.inventory) {
-    final pd = store.predictedDays(it);
-    if (pd == null || pd > 5) continue;
-    rows.add(ZyRow(title: '库存提醒 · ${it.name}', value: '还能用 $pd 天'));
-  }
-  for (final t in store.todos) {
-    if (t.done) continue;
-    final isToday = t.planTime != null ? _sameDay(t.planTime!, DateTime.now()) : t.time.startsWith('今天');
-    if (!t.overdue && !isToday) continue;
+  for (final m in msgs) {
     rows.add(ZyRow(
-      title: '${t.overdue ? '待办逾期' : '待办今日'} · ${t.title}',
-      value: t.time,
+      title: m.title,
+      value: m.sub,
+      onTap: () {
+        Navigator.of(context).pop();
+        if (m.kind == 'inventory') {
+          final it = store.inventory.where((e) => e.id == m.refId).toList();
+          if (it.isNotEmpty) showInventoryEditSheet(context, store, it.first);
+        } else {
+          PanelRouter.open(context, store, 'P-02');
+        }
+      },
     ));
   }
   await ZySheet.show(

@@ -397,7 +397,25 @@ class _MainShellState extends State<MainShell> {
     b.tap('饮食搭配入口', () => showDietSheet(context, s));
     b.tap('库存提示入口', () => PanelRouter.open(context, s, 'P-17'));
     b.tap('健康档案入口', () => showHealthSheet(context, s));
-    b.tap('消息提醒按钮', () => PanelRouter.open(context, s, 'P-20'));
+    b.tap('消息提醒按钮', () async {
+      await PanelRouter.open(context, s, 'P-20');
+      if (mounted) setState(() {});
+    });
+    // H-02：有未读消息时铃铛亮红点
+    if (s.hasUnreadMessages) {
+      final bell = b.index.rectOfSuffix('消息提醒按钮');
+      if (bell != null) {
+        b.overlays.add(Positioned(
+          left: bell.right - 12,
+          top: bell.top + 2,
+          width: 10,
+          height: 10,
+          child: Container(
+            decoration: const BoxDecoration(color: Zy.danger, shape: BoxShape.circle),
+          ),
+        ));
+      }
+    }
     b.tap('宠物心情标签', () => showMoodSheet(context, s));
     // P-21：首页宠物状态卡 → 宠物资料编辑（与 P-10 编辑共用）
     b.tap('宠物状态卡', () {
@@ -535,7 +553,10 @@ class _MainShellState extends State<MainShell> {
             secondaryLabel: '取消',
             onSecondary: () => Navigator.of(context).pop(false),
           );
-          if (ok == true && context.mounted) widget.onLogout();
+          if (ok == true && context.mounted) {
+            widget.store.logout();
+            widget.onLogout();
+          }
         },
         '设置项-帮助与反馈': () => PanelRouter.open(context, s, 'P-15'),
       };

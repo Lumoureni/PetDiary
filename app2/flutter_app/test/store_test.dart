@@ -102,14 +102,16 @@ void main() {
   });
 
   group('库存预测（S-01/S-03）', () {
-    test('向上取整；手动日均优先于 14 日均；无数据返回 null', () {
+    test('向上取整；优先级：手动 > 14 日均 > 品类默认；全无返回 null', () {
       final s = Store();
       final it = InventoryItem(id: 'i1', name: '猫粮', unit: 'g', qty: 10, dailyUse: 3);
       expect(s.predictedDays(it), 4, reason: '10/3 向上取整');
       it.dailyUse = 0;
-      expect(s.predictedDays(it), isNull, reason: '无日均显示暂无预测');
+      expect(s.predictedDays(it), 1, reason: '品类默认 猫粮=60，10/60 向上取整=1');
       s.consumableLogs.add(ConsumableLog(id: 'c1', itemId: 'i1', qty: 28, date: DateTime.now()));
-      expect(s.predictedDays(it), 5, reason: '14 日均 28/14=2，10/2=5 天');
+      expect(s.predictedDays(it), 5, reason: '14 日均 28/14=2 优先于品类默认，10/2=5 天');
+      final unknown = InventoryItem(id: 'i2', name: '未知品', unit: 'u', qty: 10, dailyUse: 0);
+      expect(s.predictedDays(unknown), isNull, reason: '无手动/无日志/无品类默认 → 暂无预测');
     });
 
     test('consumeInventory：写消耗日志、不可为负、预测重算', () {
@@ -137,6 +139,33 @@ void main() {
       expect(jd.platformName, '京东');
       final pdd = InventoryItem(id: 'i', name: 'n', unit: 'u', qty: 1, dailyUse: 1, link: 'https://mobile.yangkeduo.com/x');
       expect(pdd.platformName, '拼多多');
+    });
+  });
+
+  group('提醒消息与未读红点（H-02）', () {
+    test('buildMessages：库存 ≤5 天 + 今日/逾期未完成待办', () {
+      final s = Store()
+        ..inventory.clear()
+        ..todos.clear();
+      s.addInventory('未知消耗品', 'u', 3, 1); // 预测 3 天
+      s.addTodo('洗澡', '今天 15:00');
+      s.addTodo('明年的事', '明年 1月1日');
+      final msgs = s.buildMessages();
+      expect(msgs.any((m) => m.kind == 'inventory'), isTrue);
+      expect(msgs.any((m) => m.kind == 'todo' && m.title.contains('洗澡')), isTrue);
+      expect(msgs.any((m) => m.title.contains('明年')), isFalse);
+    });
+
+    test('未读水位：打开消息面板后红点消失，新消息出现后恢复', () {
+      final s = Store()
+        ..inventory.clear()
+        ..todos.clear();
+      s.addInventory('未知消耗品', 'u', 3, 1);
+      expect(s.hasUnreadMessages, isTrue);
+      s.markMessagesSeen();
+      expect(s.hasUnreadMessages, isFalse);
+      s.addTodo('洗澡', '今天 15:00');
+      expect(s.hasUnreadMessages, isTrue, reason: '消息数增加 → 重新未读');
     });
   });
 

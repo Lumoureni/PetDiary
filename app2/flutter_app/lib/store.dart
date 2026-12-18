@@ -215,6 +215,12 @@ class ConsumableLog {
       );
 }
 
+/// 本地提醒消息（H-02 / P-20）：kind=inventory|todo，refId 指向对应实体。
+class ReminderMessage {
+  final String title, sub, kind, refId;
+  const ReminderMessage({required this.title, required this.sub, required this.kind, required this.refId});
+}
+
 /// 预留接口层：v0.2 接入自建后端（Go 单体 + PostgreSQL）
 class ApiClient {
   final String baseUrl;
@@ -312,6 +318,9 @@ class Store extends ChangeNotifier {
 
   /// 帮助与反馈提交留痕（M-08）
   List<String> feedback = [];
+
+  /// 消息已读水位（H-02 未读红点）：messageCount 超过它即视为有未读
+  int messagesSeenCount = 0;
 
   /// 消耗记录（S-03④）
   List<ConsumableLog> consumableLogs = [];
@@ -527,17 +536,20 @@ class Store extends ChangeNotifier {
 
   InventoryItem? get lowestStock {
     if (inventory.isEmpty) return null;
-    final list = inventory.where((e) => e.daysLeft >= 0).toList();
+    final scored = inventory.map((e) => MapEntry(e, predictedDays(e))).toList();
+    final list = scored.where((e) => e.value != null).toList();
     if (list.isEmpty) return null;
-    list.sort((a, b) => a.daysLeft.compareTo(b.daysLeft));
-    return list.first;
+    list.sort((a, b) => a.value!.compareTo(b.value!));
+    return list.first.key;
   }
 
   String get inventoryHint {
     final it = lowestStock;
     if (it == null) return '还没有库存记录，点右侧添加';
-    if (it.daysLeft <= 0) return '${it.name}已经用完了，快去补货';
-    return '按当前食量，${it.name}还能吃 ${it.daysLeft} 天';
+    final d = predictedDays(it);
+    if (d == null) return '${it.name}暂无预测，补充日均消耗后可估算';
+    if (d <= 0) return '${it.name}已经用完了，快去补货';
+    return '按当前食量，${it.name}还能吃 $d 天';
   }
 
   String greeting() {
@@ -546,6 +558,50 @@ class Store extends ChangeNotifier {
     if (h < 14) return '中午好，爪印日记';
     if (h < 18) return '下午好，爪印日记';
     return '晚上好，爪印日记';
+  }
+
+  // ---------- 提醒消息（H-02 / P-20） ----------
+
+  bool _isTodayOrOverdue(Todo t) {
+    if (t.done) return false;
+    if (t.overdue) return true;
+    final p = t.planTime;
+    if (p != null && _sameDay(p, DateTime.now())) return true;
+    return t.time.contains('今天');
+  }
+
+  /// 本地生成提醒：库存预测 ≤5 天 + 今日/逾期未完成待办
+  List<ReminderMessage> buildMessages() {
+    final out = <ReminderMessage>[];
+    for (final it in inventory) {
+      final d = predictedDays(it);
+      if (d != null && d <= 5) {
+        out.add(ReminderMessage(
+          title: '库存提醒 · ${it.name}',
+          sub: d <= 0 ? '已用完，去补充' : '还能用 $d 天',
+          kind: 'inventory',
+          refId: it.id,
+        ));
+      }
+    }
+    for (final t in todos.where(_isTodayOrOverdue)) {
+      out.add(ReminderMessage(
+        title: '待办${t.overdue ? '逾期' : '今日'} · ${t.title}',
+        sub: t.time,
+        kind: 'todo',
+        refId: t.id,
+      ));
+    }
+    return out;
+  }
+
+  int get messageCount => buildMessages().length;
+
+  bool get hasUnreadMessages => messageCount > messagesSeenCount;
+
+  void markMessagesSeen() {
+    messagesSeenCount = messageCount;
+    _changed();
   }
 
   // ---------- 持久化 ----------
@@ -571,6 +627,7 @@ class Store extends ChangeNotifier {
       dndStart = j['dndStart'] ?? dndStart;
       dndEnd = j['dndEnd'] ?? dndEnd;
       if (j['feedback'] != null) feedback = (j['feedback'] as List).map((e) => e.toString()).toList();
+      messagesSeenCount = j['messagesSeenCount'] ?? messagesSeenCount;
       if (j['consumableLogs'] != null) {
         consumableLogs = (j['consumableLogs'] as List).map((e) => ConsumableLog.fromJson(e)).toList();
       }
@@ -605,6 +662,7 @@ class Store extends ChangeNotifier {
         'dndStart': dndStart,
         'dndEnd': dndEnd,
         'feedback': feedback,
+        'messagesSeenCount': messagesSeenCount,
         'consumableLogs': consumableLogs.map((e) => e.toJson()).toList(),
         'pets': pets.map((e) => e.toJson()).toList(),
         'todos': todos.map((e) => e.toJson()).toList(),
@@ -889,10 +947,27 @@ class Store extends ChangeNotifier {
     return sum / 14;
   }
 
-  /// 预测可用天数（S-01②③④）：日均=手动>14 日均；无日均返回 null（展示「暂无预测」）。
+  /// 品类默认日均消耗（S-01③ 第三优先级）：名称包含关键字即命中；MVP 默认值取自种子口径。
+  static const Map<String, double> categoryDailyDefaults = {
+    '猫粮': 60,
+    '狗粮': 100,
+    '猫砂': 0.6,
+    '罐头': 2,
+    '零食': 1,
+  };
+
+  double? categoryDailyDefault(String name) {
+    for (final e in categoryDailyDefaults.entries) {
+      if (name.contains(e.key)) return e.value;
+    }
+    return null;
+  }
+
+  /// 预测可用天数（S-01②③④）：日均=手动 > 14 日均 > 品类默认；全无 → null（展示「暂无预测」）。
   int? predictedDays(InventoryItem it) {
     var use = it.dailyUse;
     if (use <= 0) use = dailyUse14(it.id) ?? 0;
+    if (use <= 0) use = categoryDailyDefault(it.name) ?? 0;
     if (use <= 0) return null;
     return (it.qty / use).ceil();
   }
