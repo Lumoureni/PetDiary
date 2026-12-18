@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>爪印日记 · 最新版 UI 总览</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: #f4efe9;
+    color: #3a2f28;
+    padding: 40px 20px 80px;
+  }
+  .wrap { max-width: 1400px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 48px; }
+  header h1 { font-size: 30px; font-weight: 700; color: #6b3d1f; letter-spacing: 1px; }
+  header p { margin-top: 10px; font-size: 14px; color: #8a7565; }
+  header .meta { margin-top: 14px; font-size: 12px; color: #a08e7f; }
+  .group { margin-bottom: 56px; }
+  .group-title {
+    font-size: 17px; font-weight: 600; color: #6b3d1f;
+    border-left: 4px solid #c8762c; padding-left: 12px; margin-bottom: 22px;
+  }
+  .grid { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+  .card {
+    width: 300px; background: #fff; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 6px 22px rgba(107,61,31,.12);
+  }
+  .card img { display: block; width: 100%; height: auto; }
+  .card .cap {
+    padding: 12px 14px; font-size: 13px; color: #5c4738;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid #f0e8df;
+  }
+  .card .cap .num { color: #c8762c; font-weight: 600; }
+  footer { text-align: center; font-size: 12px; color: #a08e7f; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>爪印日记 · 最新版 UI</h1>
+    <p>宠物照护 App · 14 屏完整界面 · 390 × 844（2× 导出）</p>
+    <div class="meta">导出自 Ardot 主设计文件 · 2026-12-17 · 已含：无状态栏 / 顶部安全区 / 记录页无目标卡 / 我的页手环联动+退出账号</div>
+  </header>
+
+  <section class="group">
+    <div class="group-title">一、核心主流程</div>
+    <div class="grid">
+      <div class="card"><img src="01_home.png"><div class="cap"><span>首页</span><span class="num">01</span></div></div>
+      <div class="card"><img src="02_record.png"><div class="cap"><span>日常记录</span><span class="num">02</span></div></div>
+      <div class="card"><img src="03_ledger.png"><div class="cap"><span>宠物账本</span><span class="num">03</span></div></div>
+      <div class="card"><img src="04_mine.png"><div class="cap"><span>我的</span><span class="num">04</span></div></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="group-title">二、登录</div>
+    <div class="grid">
+      <div class="card"><img src="05_login_code.png"><div class="cap"><span>验证码登录</span><span class="num">05</span></div></div>
+      <div class="card"><img src="06_login_pwd.png"><div class="cap"><span>密码登录</span><span class="num">06</span></div></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="group-title">三、天上繁星（纪念模块）</div>
+    <div class="grid">
+      <div class="card"><img src="07_star_sky.png"><div class="cap"><span>星空视图</span><span class="num">07</span></div></div>
+      <div class="card"><img src="08_star_detail.png"><div class="cap"><span>纪念卡详情</span><span class="num">08</span></div></div>
+      <div class="card"><img src="09_star_lit.png"><div class="cap"><span>点亮成功</span><span class="num">09</span></div></div>
+      <div class="card"><img src="10_star_msg.png"><div class="cap"><span>留言面板</span><span class="num">10</span></div></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="group-title">四、启动动效（4 帧）</div>
+    <div class="grid">
+      <div class="card"><img src="11_splash1.png"><div class="cap"><span>爪印落下</span><span class="num">11</span></div></div>
+      <div class="card"><img src="12_splash2.png"><div class="cap"><span>徽标成形</span><span class="num">12</span></div></div>
+      <div class="card"><img src="13_splash3.png"><div class="cap"><span>猫探头 + 品牌名</span><span class="num">13</span></div></div>
+      <div class="card"><img src="14_splash4.png"><div class="cap"><span>加载完成</span><span class="num">14</span></div></div>
+    </div>
+  </section>
+
+  <footer>爪印日记 · 界面图层设计规范冻结基线 · 单屏原始尺寸 390 × 844</footer>
+</div>
+</body>
+</html>
