@@ -2,6 +2,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'actions.dart';
 import 'panels.dart';
+import 'panels/p_core.dart';
+import 'panels/p_inventory.dart';
+import 'panels/p_pet_profile.dart';
+import 'panels/p_settings.dart';
+import 'panels/panel_router.dart';
 import 'spec.dart';
 import 'specs.dart';
 import 'store.dart';
@@ -295,7 +300,7 @@ class _LoginScreenState extends State<LoginScreen> {
     b.tap('登录方式切换/密码登录-未激活', () => setState(() => _codeMode = false));
     b.tap('登录主按钮', _submit);
     b.tap('协议勾选行/勾选框-已选中', () => setState(() => _agreed = !_agreed));
-    b.tap('协议文案', () => zyToast(context, '《用户协议》与《隐私政策》全文待补充（T-8）'));
+    b.tap('协议文案', () => showAgreementPickerSheet(context, widget.store));
     b.tap('微信登录按钮', () => zyToast(context, '内测版暂不支持第三方登录'));
     b.tap('手机号登录按钮', () => zyToast(context, '当前已是手机号登录'));
     b.tap('邮箱登录按钮', () => zyToast(context, '内测版暂不支持邮箱登录'));
@@ -329,6 +334,18 @@ class _MainShellState extends State<MainShell> {
   int _tab = 0;
   static const _keys = ['home', 'record', 'ledger', 'mine'];
   static const _tabNames = ['标签-首页', '标签-记录', '标签-账本', '标签-我的'];
+
+  /// P-08 月份切换（L-05）：null 表示本月
+  DateTime? _ledgerMonth;
+
+  @override
+  void initState() {
+    super.initState();
+    registerCorePanels();
+    registerPetProfilePanels();
+    registerSettingsPanels();
+    registerInventoryPanels();
+  }
 
   void _tabs(ScreenBuilder b) {
     for (var i = 0; i < _tabNames.length; i++) {
@@ -373,15 +390,19 @@ class _MainShellState extends State<MainShell> {
       b.tap('${row}待办', () => s.toggleTodo(t.id));
     }
 
-    b.tap('添加待办按钮', () => showAddTodoSheet(context, s));
-    b.tap('查看全部待办', () => showTodoListSheet(context, s));
-    b.tap('补充库存入口', () => showInventorySheet(context, s));
-    b.tap('提醒事项入口', () => showTodoListSheet(context, s));
+    b.tap('添加待办按钮', () => PanelRouter.open(context, s, 'P-01'));
+    b.tap('查看全部待办', () => PanelRouter.open(context, s, 'P-02'));
+    b.tap('补充库存入口', () => PanelRouter.open(context, s, 'P-17'));
+    b.tap('提醒事项入口', () => PanelRouter.open(context, s, 'P-02'));
     b.tap('饮食搭配入口', () => showDietSheet(context, s));
-    b.tap('库存提示入口', () => showInventorySheet(context, s));
+    b.tap('库存提示入口', () => PanelRouter.open(context, s, 'P-17'));
     b.tap('健康档案入口', () => showHealthSheet(context, s));
-    b.tap('消息提醒按钮', () => showMessageSheet(context));
+    b.tap('消息提醒按钮', () => PanelRouter.open(context, s, 'P-20'));
     b.tap('宠物心情标签', () => showMoodSheet(context, s));
+    // P-21：首页宠物状态卡 → 宠物资料编辑（与 P-10 编辑共用）
+    b.tap('宠物状态卡', () {
+      if (s.pets.isNotEmpty) showPetEditSheet(context, s, s.pets.first);
+    });
     b.tap('知识卡片-当前', () => zyToast(context, '更多养宠知识即将上线'));
     _tabs(b);
     return b.build();
@@ -401,9 +422,11 @@ class _MainShellState extends State<MainShell> {
       final r = s.records[i];
       b.text('${rows[i]}/动态文字/标题', r.title);
       b.text('${rows[i]}/动态文字/详情', r.detail);
+      // P-04：时间线项 → 记录详情
+      b.tap(rows[i], () => showRecordDetailSheet(context, s, r));
     }
 
-    b.tap('添加记录按钮', () => showAddRecordSheet(context, s));
+    b.tap('添加记录按钮', () => PanelRouter.open(context, s, 'P-03'));
     b.tap('时间线标题行/筛选', () => showRecordFilterSheet(context, s));
     b.tap('时间筛选/本周', () => zyToast(context, '内测版仅展示本周记录'));
     b.tap('时间筛选/本月', () => zyToast(context, '内测版仅展示本周记录'));
@@ -414,32 +437,56 @@ class _MainShellState extends State<MainShell> {
   Widget _ledger() {
     final s = widget.store;
     final b = ScreenBuilder(SpecIndex(widget.specs['ledger']));
-    b.text('页面标题行/月份/月份文字', '${DateTime.now().month}月');
-    b.text('本月支出主卡/金额', '¥ ${Store.money(s.monthTotal)}');
-    final g = s.monthGrowth;
+    final now = DateTime.now();
+    final m = _ledgerMonth ?? DateTime(now.year, now.month);
+    final isCurrent = m.year == now.year && m.month == now.month;
+
+    b.text('页面标题行/月份/月份文字', '${m.month}月');
+    // P-08：月份胶囊 → 月份选择面板，切换后总额/占比/列表同步刷新（L-05）
+    b.tap('页面标题行/月份', () async {
+      final picked = await showMonthPickerSheet(context, s);
+      if (picked != null && mounted) {
+        setState(() => _ledgerMonth = picked);
+      }
+    });
+
+    final totalCents = s.monthTotalCentsFor(m.year, m.month);
+    b.text('本月支出主卡/金额', '¥ ${Store.money(totalCents / 100)}');
+
+    final double g;
+    if (isCurrent) {
+      g = s.monthGrowth;
+    } else {
+      final prev = DateTime(m.year, m.month - 1);
+      final prevCents = s.monthTotalCentsFor(prev.year, prev.month);
+      g = prevCents <= 0 ? 0 : (totalCents - prevCents) / prevCents * 100;
+    }
     b.text('本月支出主卡/对比',
         g >= 0 ? '较上月增加 ${g.toStringAsFixed(1)}%' : '较上月减少 ${(-g).toStringAsFixed(1)}%');
 
-    final totals = s.monthCategoryTotals;
-    final sum = totals.values.fold(0.0, (a, b) => a + b);
+    final totalsCents = s.monthCategoryTotalsCentsFor(m.year, m.month);
+    final sum = totalsCents.values.fold(0, (a, b) => a + b);
     for (final cat in ['粮食', '医疗', '用品']) {
-      final v = totals[cat] ?? 0;
-      b.text('分类图例/图例-$cat/金额', '¥ ${Store.money(v, decimals: false)}');
+      final v = totalsCents[cat] ?? 0;
+      b.text('分类图例/图例-$cat/金额', '¥ ${Store.money(v / 100, decimals: false)}');
       b.override('本月支出主卡/分类占比条/$cat',
           (node, r) => SpecRenderer.bar(node, sum <= 0 ? 0 : 310 * v / sum - 2));
     }
 
+    final monthBills = s.billsOfMonth(m.year, m.month);
     const rows = ['账单-猫粮', '账单-体检', '账单-猫砂', '账单-零食'];
     for (var i = 0; i < rows.length; i++) {
-      if (i >= s.bills.length) break;
-      final bill = s.bills[i];
+      if (i >= monthBills.length) break;
+      final bill = monthBills[i];
       b.text('${rows[i]}/文字/名称', bill.title);
       b.text('${rows[i]}/文字/日期', '${monthDay(bill.date)} · ${bill.category}');
       b.text('${rows[i]}/金额', '-¥ ${Store.money(bill.amount, decimals: false)}');
+      // P-07：账单项 → 账单详情
+      b.tap(rows[i], () => showBillDetailSheet(context, s, bill));
     }
 
-    b.tap('账单标题行/全部', () => showBillListSheet(context, s));
-    b.tap('本月支出主卡', () => showAddBillSheet(context, s));
+    b.tap('账单标题行/全部', () => PanelRouter.open(context, s, 'P-06'));
+    b.tap('本月支出主卡', () => PanelRouter.open(context, s, 'P-05'));
     _tabs(b);
     return b.build();
   }
@@ -458,9 +505,11 @@ class _MainShellState extends State<MainShell> {
       b.text('萌宠卡/萌宠文字/品种', '${pet.breed} · ${pet.age}');
     }
 
-    b.tap('页面标题行/编辑资料', () => showProfileSheet(context, s));
-    b.tap('萌宠标题行/管理', () => showPetManageSheet(context, s));
-    b.tap('萌宠卡片行/添加萌宠卡', () => showAddPetSheet(context, s));
+    b.tap('页面标题行/编辑资料', () => PanelRouter.open(context, s, 'P-16'));
+    b.tap('萌宠标题行/管理', () => PanelRouter.open(context, s, 'P-10'));
+    b.tap('萌宠卡片行/添加萌宠卡', () => PanelRouter.open(context, s, 'P-09'));
+    // P-10 入口：我的萌宠卡 → 萌宠管理（编辑/设默认/删除）
+    b.tap('萌宠卡', () => PanelRouter.open(context, s, 'P-10'));
     b.tap('天上繁星入口卡', () => zyToast(context, '繁星功能将在二期开放'));
 
     // TD-02：设置列表改滚动容器承载，「帮助与反馈」可滚动可见；
@@ -472,9 +521,9 @@ class _MainShellState extends State<MainShell> {
       final viewportH = contentRect != null ? contentRect.bottom - cardRect.top : cardRect.height;
       final card = SpecRenderer.nodeWidget(widget.specs['mine'], '设置列表卡') ?? const SizedBox.shrink();
       final rowHandlers = <String, VoidCallback>{
-        '设置项-智能提醒': () => showSettingsSheet(context, s, '智能提醒'),
-        '设置项-多人共养': () => showSettingsSheet(context, s, '多人共养'),
-        '设置项-隐私与数据': () => showSettingsSheet(context, s, '隐私与数据'),
+        '设置项-智能提醒': () => PanelRouter.open(context, s, 'P-11'),
+        '设置项-多人共养': () => showMultiOwnerSheet(context, s),
+        '设置项-隐私与数据': () => PanelRouter.open(context, s, 'P-12'),
         '设置项-手环联动': () => zyToast(context, '手环联动暂未开放，散步目标请手动记录'),
         '设置项-退出账号': () async {
           final ok = await ZyDialog.show<bool>(
@@ -488,7 +537,7 @@ class _MainShellState extends State<MainShell> {
           );
           if (ok == true && context.mounted) widget.onLogout();
         },
-        '设置项-帮助与反馈': () => showSettingsSheet(context, s, '帮助与反馈'),
+        '设置项-帮助与反馈': () => PanelRouter.open(context, s, 'P-15'),
       };
       final rowHits = <Widget>[];
       rowHandlers.forEach((suffix, cb) {

@@ -497,6 +497,34 @@ class Store extends ChangeNotifier {
     return (monthTotal - lastMonthTotal) / lastMonthTotal * 100;
   }
 
+  // ---------- 按自然月统计（P-08 月份切换，L-05） ----------
+
+  bool _sameMonth(DateTime d, int year, int month) => d.year == year && d.month == month;
+
+  List<Bill> billsOfMonth(int year, int month) =>
+      bills.where((b) => _sameMonth(b.date, year, month)).toList();
+
+  int monthTotalCentsFor(int year, int month) {
+    var sum = 0;
+    for (final b in billsOfMonth(year, month)) {
+      sum += b.amountCents;
+    }
+    return sum;
+  }
+
+  double monthTotalFor(int year, int month) => monthTotalCentsFor(year, month) / 100;
+
+  Map<String, int> monthCategoryTotalsCentsFor(int year, int month) {
+    final m = <String, int>{};
+    for (final b in billsOfMonth(year, month)) {
+      m[b.category] = (m[b.category] ?? 0) + b.amountCents;
+    }
+    return m;
+  }
+
+  List<RecordItem> recordsOfMonth(int year, int month) =>
+      records.where((r) => _sameMonth(r.date, year, month)).toList();
+
   InventoryItem? get lowestStock {
     if (inventory.isEmpty) return null;
     final list = inventory.where((e) => e.daysLeft >= 0).toList();
