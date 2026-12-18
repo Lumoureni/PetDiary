@@ -14,14 +14,59 @@ String monthDay(DateTime d) => '${d.month}月${d.day}日';
 
 class Pet {
   String id, name, breed, age, weight;
-  Pet({required this.id, required this.name, required this.breed, required this.age, required this.weight});
-  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'breed': breed, 'age': age, 'weight': weight};
-  factory Pet.fromJson(Map<String, dynamic> j) =>
-      Pet(id: j['id'], name: j['name'], breed: j['breed'], age: j['age'], weight: j['weight']);
+  DateTime? birthday;
+
+  Pet({
+    required this.id,
+    required this.name,
+    required this.breed,
+    required this.age,
+    required this.weight,
+    this.birthday,
+  });
+
+  /// 年龄标签：有出生日期则自动计算（H-03③），否则回退旧的 age 字符串。
+  String get ageLabel {
+    final b = birthday;
+    if (b == null) return age;
+    return ageLabelFrom(b);
+  }
+
+  static String ageLabelFrom(DateTime birthday, [DateTime? now]) {
+    final n = now ?? DateTime.now();
+    var years = n.year - birthday.year;
+    var months = n.month - birthday.month;
+    if (n.day < birthday.day) months -= 1;
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+    if (years <= 0) return '$months个月';
+    return months > 0 ? '$years岁$months个月' : '$years岁';
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'breed': breed,
+        'age': age,
+        'weight': weight,
+        if (birthday != null) 'birthday': birthday!.toIso8601String(),
+      };
+  factory Pet.fromJson(Map<String, dynamic> j) => Pet(
+        id: j['id'],
+        name: j['name'],
+        breed: j['breed'],
+        age: j['age'],
+        weight: j['weight'],
+        birthday: j['birthday'] != null ? DateTime.tryParse(j['birthday']) : null,
+      );
 }
 
 class Todo {
   String id, title, petName, time;
+  String repeatRule;
+  DateTime? planTime;
   bool done;
   bool overdue;
   Todo({
@@ -29,16 +74,28 @@ class Todo {
     required this.title,
     required this.petName,
     required this.time,
+    this.repeatRule = '无',
+    this.planTime,
     this.done = false,
     this.overdue = false,
   });
-  Map<String, dynamic> toJson() =>
-      {'id': id, 'title': title, 'petName': petName, 'time': time, 'done': done, 'overdue': overdue};
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'petName': petName,
+        'time': time,
+        'repeatRule': repeatRule,
+        if (planTime != null) 'planTime': planTime!.toIso8601String(),
+        'done': done,
+        'overdue': overdue,
+      };
   factory Todo.fromJson(Map<String, dynamic> j) => Todo(
         id: j['id'],
         title: j['title'],
         petName: j['petName'],
         time: j['time'],
+        repeatRule: j['repeatRule'] ?? '无',
+        planTime: j['planTime'] != null ? DateTime.tryParse(j['planTime']) : null,
         done: j['done'] ?? false,
         overdue: j['overdue'] ?? false,
       );
@@ -46,6 +103,7 @@ class Todo {
 
 class RecordItem {
   String id, category, title, detail;
+  String petName;
   DateTime date;
   RecordItem({
     required this.id,
@@ -53,30 +111,49 @@ class RecordItem {
     required this.title,
     required this.detail,
     required this.date,
+    this.petName = '',
   });
-  Map<String, dynamic> toJson() =>
-      {'id': id, 'category': category, 'title': title, 'detail': detail, 'date': date.toIso8601String()};
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'category': category,
+        'title': title,
+        'detail': detail,
+        'petName': petName,
+        'date': date.toIso8601String(),
+      };
   factory RecordItem.fromJson(Map<String, dynamic> j) => RecordItem(
         id: j['id'],
         category: j['category'],
         title: j['title'],
         detail: j['detail'],
+        petName: j['petName'] ?? '',
         date: DateTime.parse(j['date']),
       );
 }
 
 class Bill {
   String id, title, category;
-  double amount;
+
+  /// 金额唯一真值：整数「分」（TD-05）；展示层用 [amount] 格式化为元。
+  int amountCents;
   DateTime date;
-  Bill({required this.id, required this.title, required this.category, required this.amount, required this.date});
+  Bill({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.amountCents,
+    required this.date,
+  });
+
+  double get amount => amountCents / 100;
+
   Map<String, dynamic> toJson() =>
-      {'id': id, 'title': title, 'category': category, 'amount': amount, 'date': date.toIso8601String()};
+      {'id': id, 'title': title, 'category': category, 'amount_cents': amountCents, 'date': date.toIso8601String()};
   factory Bill.fromJson(Map<String, dynamic> j) => Bill(
         id: j['id'],
         title: j['title'],
         category: j['category'],
-        amount: (j['amount'] as num).toDouble(),
+        amountCents: j['amount_cents'] ?? (((j['amount'] as num?) ?? 0).toDouble() * 100).round(),
         date: DateTime.parse(j['date']),
       );
 }
@@ -106,6 +183,36 @@ class InventoryItem {
 
   /// PRD 6.2：预计可用天数 = 当前数量 ÷ 日均消耗量，向上取整
   int get daysLeft => dailyUse <= 0 ? -1 : (qty / dailyUse).ceil();
+
+  /// 订单链接平台识别（S-04②）
+  String get platformName {
+    final u = link.toLowerCase();
+    if (u.contains('taobao') || u.contains('tmall') || u.contains('tb.cn')) return '淘宝';
+    if (u.contains('jd.com') || u.contains('jd.hk')) return '京东';
+    if (u.contains('pinduoduo') || u.contains('yangkeduo')) return '拼多多';
+    if (u.contains('douyin') || u.contains('feigua')) return '抖音';
+    return '其他';
+  }
+
+  static bool validLink(String url) {
+    final u = url.trim();
+    return u.isEmpty || Uri.tryParse(u)?.hasScheme == true && (u.startsWith('http://') || u.startsWith('https://'));
+  }
+}
+
+/// 消耗记录（S-03④）：用于 14 天日均消耗计算。
+class ConsumableLog {
+  String id, itemId;
+  double qty;
+  DateTime date;
+  ConsumableLog({required this.id, required this.itemId, required this.qty, required this.date});
+  Map<String, dynamic> toJson() => {'id': id, 'itemId': itemId, 'qty': qty, 'date': date.toIso8601String()};
+  factory ConsumableLog.fromJson(Map<String, dynamic> j) => ConsumableLog(
+        id: j['id'],
+        itemId: j['itemId'],
+        qty: (j['qty'] as num).toDouble(),
+        date: DateTime.parse(j['date']),
+      );
 }
 
 /// 预留接口层：v0.2 接入自建后端（Go 单体 + PostgreSQL）
@@ -190,11 +297,24 @@ class Store extends ChangeNotifier {
   /// 连续陪伴天数（设计稿 26）
   int streakDays = 26;
 
-  /// 上月支出，用于「较上月增加 x%」
+  /// 上月支出（元），用于「较上月增加 x%」
   double lastMonthTotal = 1189.00;
 
   /// 本周散步目标（设计稿 12 次）
   int walkGoal = 12;
+
+  // ---------- 智能提醒设置（M-05，持久化） ----------
+  bool remindEnabled = true;
+  String remindTime = '20:00';
+  int remindAdvanceDays = 3;
+  String dndStart = '22:00';
+  String dndEnd = '08:00';
+
+  /// 帮助与反馈提交留痕（M-08）
+  List<String> feedback = [];
+
+  /// 消耗记录（S-03④）
+  List<ConsumableLog> consumableLogs = [];
 
   List<Pet> pets = [];
   List<Todo> todos = [];
@@ -289,23 +409,23 @@ class Store extends ChangeNotifier {
 
     // 账单：近 30 天 6 笔合计 ¥1,286.50（粮食 720.10 / 医疗 386.00 / 用品 180.40）
     bills = [
-      Bill(id: 'b1', title: '进口猫粮 2kg', category: '粮食', amount: 268.00, date: _day(3)),
-      Bill(id: 'b2', title: '年度体检套餐', category: '医疗', amount: 386.00, date: _day(6)),
-      Bill(id: 'b3', title: '豆腐猫砂 6L', category: '用品', amount: 89.00, date: _day(9)),
-      Bill(id: 'b4', title: '冻干零食礼盒', category: '粮食', amount: 158.00, date: _day(11)),
-      Bill(id: 'b5', title: '主食罐头 12 罐', category: '粮食', amount: 294.10, date: _day(17)),
-      Bill(id: 'b6', title: '猫抓板', category: '用品', amount: 91.40, date: _day(21)),
+      Bill(id: 'b1', title: '进口猫粮 2kg', category: '粮食', amountCents: 26800, date: _day(3)),
+      Bill(id: 'b2', title: '年度体检套餐', category: '医疗', amountCents: 38600, date: _day(6)),
+      Bill(id: 'b3', title: '豆腐猫砂 6L', category: '用品', amountCents: 8900, date: _day(9)),
+      Bill(id: 'b4', title: '冻干零食礼盒', category: '粮食', amountCents: 15800, date: _day(11)),
+      Bill(id: 'b5', title: '主食罐头 12 罐', category: '粮食', amountCents: 29410, date: _day(17)),
+      Bill(id: 'b6', title: '猫抓板', category: '用品', amountCents: 9140, date: _day(21)),
       // 历史账单：合计 ¥7,333.50，累计支出 ¥8,620.00
-      Bill(id: 'b7', title: '智能猫砂盆', category: '用品', amount: 1299.00, date: _day(55)),
-      Bill(id: 'b8', title: '年度疫苗', category: '医疗', amount: 680.00, date: _day(80)),
-      Bill(id: 'b9', title: '进口猫粮 2kg ×3', category: '粮食', amount: 804.00, date: _day(121)),
-      Bill(id: 'b10', title: '宠物保险', category: '医疗', amount: 1560.00, date: _day(161)),
-      Bill(id: 'b11', title: '猫爬架', category: '用品', amount: 899.50, date: _day(180)),
-      Bill(id: 'b12', title: '冻干零食礼盒', category: '粮食', amount: 316.00, date: _day(215)),
-      Bill(id: 'b13', title: '体检复查', category: '医疗', amount: 420.00, date: _day(251)),
-      Bill(id: 'b14', title: '豆腐猫砂 6L ×2', category: '用品', amount: 178.00, date: _day(273)),
-      Bill(id: 'b15', title: '主食罐头 12 罐', category: '粮食', amount: 660.00, date: _day(298)),
-      Bill(id: 'b16', title: '疫苗加强', category: '医疗', amount: 517.00, date: _day(334)),
+      Bill(id: 'b7', title: '智能猫砂盆', category: '用品', amountCents: 129900, date: _day(55)),
+      Bill(id: 'b8', title: '年度疫苗', category: '医疗', amountCents: 68000, date: _day(80)),
+      Bill(id: 'b9', title: '进口猫粮 2kg ×3', category: '粮食', amountCents: 80400, date: _day(121)),
+      Bill(id: 'b10', title: '宠物保险', category: '医疗', amountCents: 156000, date: _day(161)),
+      Bill(id: 'b11', title: '猫爬架', category: '用品', amountCents: 89950, date: _day(180)),
+      Bill(id: 'b12', title: '冻干零食礼盒', category: '粮食', amountCents: 31600, date: _day(215)),
+      Bill(id: 'b13', title: '体检复查', category: '医疗', amountCents: 42000, date: _day(251)),
+      Bill(id: 'b14', title: '豆腐猫砂 6L ×2', category: '用品', amountCents: 17800, date: _day(273)),
+      Bill(id: 'b15', title: '主食罐头 12 罐', category: '粮食', amountCents: 66000, date: _day(298)),
+      Bill(id: 'b16', title: '疫苗加强', category: '医疗', amountCents: 51700, date: _day(334)),
     ];
 
     inventory = [
@@ -338,22 +458,39 @@ class Store extends ChangeNotifier {
 
   int get doneCount => todos.where((t) => t.done).length;
 
-  /// 本月支出：近 30 天账单合计
-  double get monthTotal {
+  /// 本月支出（近 30 天）：先按「分」整数求和再转元，杜绝浮点累加误差（L-01 合计一致性）
+  int get monthTotalCents {
     final from = _day(29);
-    return bills.where((b) => !b.date.isBefore(from)).fold(0.0, (s, b) => s + b.amount);
+    var sum = 0;
+    for (final b in bills.where((b) => !b.date.isBefore(from))) {
+      sum += b.amountCents;
+    }
+    return sum;
   }
 
-  double get totalSpend => bills.fold(0.0, (s, b) => s + b.amount);
+  double get monthTotal => monthTotalCents / 100;
 
-  Map<String, double> get monthCategoryTotals {
+  int get totalSpendCents {
+    var sum = 0;
+    for (final b in bills) {
+      sum += b.amountCents;
+    }
+    return sum;
+  }
+
+  double get totalSpend => totalSpendCents / 100;
+
+  Map<String, int> get monthCategoryTotalsCents {
     final from = _day(29);
-    final m = <String, double>{};
+    final m = <String, int>{};
     for (final b in bills.where((b) => !b.date.isBefore(from))) {
-      m[b.category] = (m[b.category] ?? 0) + b.amount;
+      m[b.category] = (m[b.category] ?? 0) + b.amountCents;
     }
     return m;
   }
+
+  Map<String, double> get monthCategoryTotals =>
+      monthCategoryTotalsCents.map((k, v) => MapEntry(k, v / 100));
 
   double get monthGrowth {
     if (lastMonthTotal <= 0) return 0;
@@ -400,6 +537,15 @@ class Store extends ChangeNotifier {
       streakDays = j['streakDays'] ?? streakDays;
       lastMonthTotal = (j['lastMonthTotal'] as num?)?.toDouble() ?? lastMonthTotal;
       walkGoal = j['walkGoal'] ?? walkGoal;
+      remindEnabled = j['remindEnabled'] ?? remindEnabled;
+      remindTime = j['remindTime'] ?? remindTime;
+      remindAdvanceDays = j['remindAdvanceDays'] ?? remindAdvanceDays;
+      dndStart = j['dndStart'] ?? dndStart;
+      dndEnd = j['dndEnd'] ?? dndEnd;
+      if (j['feedback'] != null) feedback = (j['feedback'] as List).map((e) => e.toString()).toList();
+      if (j['consumableLogs'] != null) {
+        consumableLogs = (j['consumableLogs'] as List).map((e) => ConsumableLog.fromJson(e)).toList();
+      }
       if (j['pets'] != null) pets = (j['pets'] as List).map((e) => Pet.fromJson(e)).toList();
       if (j['todos'] != null) todos = (j['todos'] as List).map((e) => Todo.fromJson(e)).toList();
       if (j['records'] != null) records = (j['records'] as List).map((e) => RecordItem.fromJson(e)).toList();
@@ -425,6 +571,13 @@ class Store extends ChangeNotifier {
         'streakDays': streakDays,
         'lastMonthTotal': lastMonthTotal,
         'walkGoal': walkGoal,
+        'remindEnabled': remindEnabled,
+        'remindTime': remindTime,
+        'remindAdvanceDays': remindAdvanceDays,
+        'dndStart': dndStart,
+        'dndEnd': dndEnd,
+        'feedback': feedback,
+        'consumableLogs': consumableLogs.map((e) => e.toJson()).toList(),
         'pets': pets.map((e) => e.toJson()).toList(),
         'todos': todos.map((e) => e.toJson()).toList(),
         'records': records.map((e) => e.toJson()).toList(),
@@ -434,30 +587,66 @@ class Store extends ChangeNotifier {
     );
   }
 
-  // ---------- 变更 ----------
+  // ---------- 变更 API（S2.2：面板唯一写入口，内部负责变更 + 通知 + 持久化） ----------
+
+  // Windows 时钟粒度较粗，microsecondsSinceEpoch 连续调用可能相同；加自增序号保证唯一。
+  static int _seq = 0;
+  String _newId(String prefix) => '$prefix${DateTime.now().millisecondsSinceEpoch}_${_seq++}';
 
   void _changed() {
     save();
     notifyListeners();
   }
 
-  void toggleTodo(String id) {
-    final t = todos.firstWhere((e) => e.id == id);
-    t.done = !t.done;
-    if (t.done) t.overdue = false;
-    _changed();
-  }
+  // ----- 待办 -----
 
-  void addTodo(String title, String time) {
+  void addTodo(
+    String title,
+    String time, {
+    String? petName,
+    DateTime? planTime,
+    String repeatRule = '无',
+  }) {
     todos.insert(
       0,
       Todo(
-        id: 't${DateTime.now().millisecondsSinceEpoch}',
+        id: _newId('t'),
         title: title,
-        petName: pets.isNotEmpty ? pets.first.name : '元宝',
+        petName: petName ?? (pets.isNotEmpty ? pets.first.name : '元宝'),
         time: time,
+        planTime: planTime,
+        repeatRule: repeatRule,
       ),
     );
+    _changed();
+  }
+
+  void setTodoDone(String id, bool done) {
+    final t = todos.firstWhere((e) => e.id == id);
+    t.done = done;
+    if (done) t.overdue = false;
+    _changed();
+  }
+
+  void toggleTodo(String id) {
+    final t = todos.firstWhere((e) => e.id == id);
+    setTodoDone(id, !t.done);
+  }
+
+  void updateTodo(
+    String id, {
+    String? title,
+    String? petName,
+    String? time,
+    DateTime? planTime,
+    String? repeatRule,
+  }) {
+    final t = todos.firstWhere((e) => e.id == id);
+    if (title != null) t.title = title;
+    if (petName != null) t.petName = petName;
+    if (time != null) t.time = time;
+    if (planTime != null) t.planTime = planTime;
+    if (repeatRule != null) t.repeatRule = repeatRule;
     _changed();
   }
 
@@ -466,55 +655,184 @@ class Store extends ChangeNotifier {
     _changed();
   }
 
-  void addRecord(String category, String title, String detail) {
+  // ----- 记录 -----
+
+  void addRecord(String category, String title, String detail, {DateTime? date, String? petName}) {
     final now = DateTime.now();
     records.insert(
       0,
       RecordItem(
-        id: 'r${now.millisecondsSinceEpoch}',
+        id: _newId('r'),
         category: category,
         title: title,
         detail: detail.isEmpty ? '${monthDay(now)} · 手机记录' : detail,
-        date: DateTime(now.year, now.month, now.day),
+        petName: petName ?? (pets.isNotEmpty ? pets.first.name : ''),
+        date: date ?? DateTime(now.year, now.month, now.day),
       ),
     );
     _changed();
   }
 
-  void addBill(String title, String category, double amount) {
+  void removeRecord(String id) {
+    records.removeWhere((e) => e.id == id);
+    _changed();
+  }
+
+  // ----- 账单（金额一律「分」） -----
+
+  void addBill(String title, String category, int amountCents, {DateTime? date}) {
     final now = DateTime.now();
     bills.insert(
       0,
       Bill(
-        id: 'b${now.millisecondsSinceEpoch}',
+        id: _newId('b'),
         title: title,
         category: category,
-        amount: amount,
-        date: DateTime(now.year, now.month, now.day),
+        amountCents: amountCents,
+        date: date ?? DateTime(now.year, now.month, now.day),
       ),
     );
     _changed();
   }
 
-  void addPet(String name, String breed, String age, String weight) {
-    pets.add(Pet(
-      id: 'p${DateTime.now().millisecondsSinceEpoch}',
-      name: name,
-      breed: breed,
-      age: age,
-      weight: weight,
-    ));
+  void removeBill(String id) {
+    bills.removeWhere((e) => e.id == id);
     _changed();
   }
 
-  void addInventory(String name, String unit, double qty, double dailyUse) {
+  // ----- 宠物 -----
+
+  void addPet(
+    String name,
+    String breed,
+    String age,
+    String weight, {
+    DateTime? birthday,
+    String? avatarPath,
+  }) {
+    final p = Pet(
+      id: _newId('p'),
+      name: name,
+      breed: breed,
+      age: birthday != null ? Pet.ageLabelFrom(birthday) : age,
+      weight: weight,
+      birthday: birthday,
+    );
+    pets.add(p);
+    // 首只宠物自动设为默认（M-04④）：列表顺序即默认顺序，始终把默认放最前。
+    if (pets.length == 1) {
+      // 无需移动
+    }
+    _changed();
+  }
+
+  void updatePet(
+    String id, {
+    String? name,
+    String? breed,
+    String? age,
+    String? weight,
+    DateTime? birthday,
+    String? avatarPath,
+  }) {
+    final p = pets.firstWhere((e) => e.id == id);
+    if (name != null) p.name = name;
+    if (breed != null) p.breed = breed;
+    if (weight != null) p.weight = weight;
+    if (birthday != null) {
+      p.birthday = birthday;
+      p.age = Pet.ageLabelFrom(birthday);
+    } else if (age != null) {
+      p.age = age;
+    }
+    _changed();
+  }
+
+  void removePet(String id) {
+    if (pets.length <= 1) return; // 最后一只不可删
+    pets.removeWhere((e) => e.id == id);
+    _changed();
+  }
+
+  /// M-03② 切换当前宠物：把目标挪到列表首位（首页状态卡读 first）。
+  void switchDefaultPet(String id) {
+    final i = pets.indexWhere((e) => e.id == id);
+    if (i <= 0) return;
+    final p = pets.removeAt(i);
+    pets.insert(0, p);
+    _changed();
+  }
+
+  // ----- 资料与设置 -----
+
+  void setProfile(String nick, String cityName) {
+    nickname = nick;
+    city = cityName;
+    _changed();
+  }
+
+  void updateProfile({String? nickname, String? city, String? avatarPath}) {
+    if (nickname != null && nickname.trim().isNotEmpty) this.nickname = nickname.trim();
+    if (city != null) this.city = city;
+    _changed();
+  }
+
+  void updateReminderSettings({
+    bool? enabled,
+    String? remindTime,
+    int? advanceDays,
+    String? dndStart,
+    String? dndEnd,
+  }) {
+    remindEnabled = enabled ?? remindEnabled;
+    this.remindTime = remindTime ?? this.remindTime;
+    remindAdvanceDays = advanceDays ?? remindAdvanceDays;
+    this.dndStart = dndStart ?? this.dndStart;
+    this.dndEnd = dndEnd ?? this.dndEnd;
+    _changed();
+  }
+
+  void addFeedback(String text) {
+    if (text.trim().isEmpty) return;
+    feedback.insert(0, text.trim());
+    _changed();
+  }
+
+  void setMood(String m) {
+    mood = m;
+    _changed();
+  }
+
+  // ----- 库存 -----
+
+  void addInventory(String name, String unit, double qty, double dailyUse, {String link = ''}) {
     inventory.add(InventoryItem(
-      id: 'i${DateTime.now().millisecondsSinceEpoch}',
+      id: _newId('i'),
       name: name,
       unit: unit,
       qty: qty,
       dailyUse: dailyUse,
+      link: link,
     ));
+    _changed();
+  }
+
+  void updateInventoryItem(String id, {String? name, String? unit, double? qty, double? dailyUse, String? link}) {
+    final it = inventory.firstWhere((e) => e.id == id);
+    if (name != null) it.name = name;
+    if (unit != null) it.unit = unit;
+    if (qty != null) it.qty = qty;
+    if (dailyUse != null) it.dailyUse = dailyUse;
+    if (link != null) it.link = link;
+    _changed();
+  }
+
+  /// 记录消耗（S-03）：delta>0 为消耗量；数量不可为负；写入 consumableLogs。
+  void consumeInventory(String id, double delta) {
+    final it = inventory.firstWhere((e) => e.id == id);
+    if (delta <= 0 || it.qty - delta < 0) return;
+    it.qty -= delta;
+    consumableLogs.insert(0, ConsumableLog(id: _newId('c'), itemId: id, qty: delta, date: DateTime.now()));
     _changed();
   }
 
@@ -524,16 +842,34 @@ class Store extends ChangeNotifier {
     _changed();
   }
 
-  void setProfile(String nick, String cityName) {
-    nickname = nick;
-    city = cityName;
+  void removeInventoryItem(String id) {
+    inventory.removeWhere((e) => e.id == id);
+    consumableLogs.removeWhere((e) => e.itemId == id);
     _changed();
   }
 
-  void setMood(String m) {
-    mood = m;
-    _changed();
+  /// 最近 14 天实际日均消耗（S-01③ 中间优先级）
+  double? dailyUse14(String itemId) {
+    final from = DateTime.now().subtract(const Duration(days: 14));
+    var sum = 0.0;
+    var n = 0;
+    for (final l in consumableLogs.where((e) => e.itemId == itemId && !e.date.isBefore(from))) {
+      sum += l.qty;
+      n++;
+    }
+    if (n == 0) return null;
+    return sum / 14;
   }
+
+  /// 预测可用天数（S-01②③④）：日均=手动>14 日均；无日均返回 null（展示「暂无预测」）。
+  int? predictedDays(InventoryItem it) {
+    var use = it.dailyUse;
+    if (use <= 0) use = dailyUse14(it.id) ?? 0;
+    if (use <= 0) return null;
+    return (it.qty / use).ceil();
+  }
+
+  // ----- 账号 -----
 
   void login(String p) {
     loggedIn = true;
@@ -543,6 +879,32 @@ class Store extends ChangeNotifier {
 
   void logout() {
     loggedIn = false;
+    _changed();
+  }
+
+  /// M-07①② 数据导出：全量业务数据 JSON
+  String exportAllJson() => jsonEncode({
+        'exported_at': DateTime.now().toIso8601String(),
+        'profile': {'phone': phone, 'nickname': nickname, 'city': city},
+        'pets': pets.map((e) => e.toJson()).toList(),
+        'todos': todos.map((e) => e.toJson()).toList(),
+        'records': records.map((e) => e.toJson()).toList(),
+        'bills': bills.map((e) => e.toJson()).toList(),
+        'inventory': inventory.map((e) => e.toJson()).toList(),
+        'consumable_logs': consumableLogs.map((e) => e.toJson()).toList(),
+      });
+
+  /// M-07④ 账号注销：清空本地数据并回到未登录态
+  void resetAccount() {
+    pets = [];
+    todos = [];
+    records = [];
+    bills = [];
+    inventory = [];
+    consumableLogs = [];
+    feedback = [];
+    loggedIn = false;
+    phone = '';
     _changed();
   }
 

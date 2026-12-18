@@ -462,23 +462,62 @@ class _MainShellState extends State<MainShell> {
     b.tap('萌宠标题行/管理', () => showPetManageSheet(context, s));
     b.tap('萌宠卡片行/添加萌宠卡', () => showAddPetSheet(context, s));
     b.tap('天上繁星入口卡', () => zyToast(context, '繁星功能将在二期开放'));
-    b.tap('设置项-智能提醒', () => showSettingsSheet(context, s, '智能提醒'));
-    b.tap('设置项-多人共养', () => showSettingsSheet(context, s, '多人共养'));
-    b.tap('设置项-隐私与数据', () => showSettingsSheet(context, s, '隐私与数据'));
-    b.tap('设置项-手环联动', () => zyToast(context, '手环联动暂未开放，散步目标请手动记录'));
-    b.tap('设置项-退出账号', () async {
-      final ok = await ZyDialog.show<bool>(
-        context,
-        title: '退出账号',
-        message: '退出后本地记录仍会保留，确认退出？',
-        primaryLabel: '确认退出',
-        onPrimary: () => Navigator.of(context).pop(true),
-        secondaryLabel: '取消',
-        onSecondary: () => Navigator.of(context).pop(false),
-      );
-      if (ok == true && context.mounted) widget.onLogout();
-    });
-    b.tap('设置项-帮助与反馈', () => showSettingsSheet(context, s, '帮助与反馈'));
+
+    // TD-02：设置列表改滚动容器承载，「帮助与反馈」可滚动可见；
+    // 不改画布图层、不新增视觉元素（复用 nodeWidget 原图层），行点击内嵌随内容滚动。
+    b.hide('设置列表卡');
+    final cardRect = b.index.rectOfSuffix('设置列表卡');
+    if (cardRect != null) {
+      final contentRect = b.index.rectOfSuffix('内容区');
+      final viewportH = contentRect != null ? contentRect.bottom - cardRect.top : cardRect.height;
+      final card = SpecRenderer.nodeWidget(widget.specs['mine'], '设置列表卡') ?? const SizedBox.shrink();
+      final rowHandlers = <String, VoidCallback>{
+        '设置项-智能提醒': () => showSettingsSheet(context, s, '智能提醒'),
+        '设置项-多人共养': () => showSettingsSheet(context, s, '多人共养'),
+        '设置项-隐私与数据': () => showSettingsSheet(context, s, '隐私与数据'),
+        '设置项-手环联动': () => zyToast(context, '手环联动暂未开放，散步目标请手动记录'),
+        '设置项-退出账号': () async {
+          final ok = await ZyDialog.show<bool>(
+            context,
+            title: '退出账号',
+            message: '退出后本地记录仍会保留，确认退出？',
+            primaryLabel: '确认退出',
+            onPrimary: () => Navigator.of(context).pop(true),
+            secondaryLabel: '取消',
+            onSecondary: () => Navigator.of(context).pop(false),
+          );
+          if (ok == true && context.mounted) widget.onLogout();
+        },
+        '设置项-帮助与反馈': () => showSettingsSheet(context, s, '帮助与反馈'),
+      };
+      final rowHits = <Widget>[];
+      rowHandlers.forEach((suffix, cb) {
+        final r = b.index.rectOfSuffix(suffix);
+        if (r == null) return;
+        rowHits.add(Positioned(
+          left: r.left - cardRect.left,
+          top: r.top - cardRect.top,
+          width: r.width,
+          height: r.height,
+          child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: cb, child: const SizedBox.expand()),
+        ));
+      });
+      b.overlays.add(Positioned(
+        left: cardRect.left,
+        top: cardRect.top,
+        width: cardRect.width,
+        height: viewportH,
+        child: ClipRect(
+          child: SingleChildScrollView(
+            child: SizedBox(
+              width: cardRect.width,
+              height: cardRect.height + 16,
+              child: Stack(clipBehavior: Clip.none, children: [card, ...rowHits]),
+            ),
+          ),
+        ),
+      ));
+    }
     _tabs(b);
     return b.build();
   }

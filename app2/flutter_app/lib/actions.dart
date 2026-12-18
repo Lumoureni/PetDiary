@@ -207,7 +207,7 @@ Future<void> showAddBillSheet(BuildContext context, Store store) async {
         zyToast(context, '请填写名称与金额');
         return;
       }
-      store.addBill(title.text.trim(), cat, v);
+      store.addBill(title.text.trim(), cat, (v * 100).round());
       Navigator.of(context).pop();
       zyToast(context, '已记一笔');
     },
