@@ -1,6 +1,6 @@
 ---
 feature: m8-panels
-status: designed
+status: delivered
 updated: 2026-12-18
 source: feature/m8-panels
 ---
@@ -8,7 +8,10 @@ source: feature/m8-panels
 # M8 派生面板批量实现（P-01~P-22 + TD-02 + TD-05）
 
 ## Report
-[Not finalized yet]
+
+**What was built** — M8 派生面板批量落地：22 个面板（P-01~P-22）按 S2.4 契约实现/升级/补齐（含 P-01/03/05/09 契约升级、P-04/07/08/13/14/19/22 新建、P-11 真实设置持久化、P-21 宠物编辑），迁移重组为 `lib/panels/` 四域文件；22 个入口全接线（注册型走 PanelRouter，带参型直调），P-08 月份切换联动账本总额/占比/列表，P-04/07/21/22 新入口接通。一并偿还 TD-02（设置列表滚动容器，「帮助与反馈」可滚动可见）、TD-05（金额分存储）；补齐 H-02 未读红点与消息行跳转、S-01③ 品类默认预测档、账号注销/退出登录闭环回登录页（M-07④）。测试从 1 项增至 56 项（Store 变更 API/金额分/预测/消息水位 + 四域面板行为断言）。
+
+**Verification** — `flutter analyze`：5 issues 全部 PRE-EXISTING lint、0 新增；`flutter test`：56/56 全绿；`flutter build apk --debug`：构建成功（JAVA_HOME=toolchain/jdk）。独立评审轮 1 出 7 项 critical（注销不回登录/消息红点缺失/预测缺品类默认档/编辑预填丢精度/两处规格过度约束/一处骨架偏差），轮 2 复评确认 7 项全部闭环、无新增 critical（余 2 项 minor 边缘 + 1 cosmetic，见 Journey log）。
 
 ## [S1] Problem
 
@@ -162,15 +165,16 @@ test/
 
 ## Tasks
 
-- [ ] T1: 工程地基 — Store 变更 API（S2.2 全签名）+ Pet.birthday/年龄自动计算 + 金额分迁移（TD-05）+ PanelRouter 骨架 + TD-02 设置列表滚动 — acceptance: `store_test.dart` 覆盖 S2.2/S2.3/S2.5 行为并通过；我的页可滚动至「帮助与反馈」；`flutter analyze` 不新增问题（covers: S2.2 S2.3 S2.5）
-- [ ] T2: 核心闭环域 `p_core.dart`（P-01/03/05 契约升级 + 新建 P-04/07/08，迁移 P-02/06 与记录筛选） + `panels_core_test.dart` — acceptance: 按 S2.4 契约可开可提交，满足 H-10/R-04/L-04/L-03/L-05 验收（covers: S2.4）(depends: T1)
-- [ ] T3: 宠物与资料域 `p_pet_profile.dart`（P-09 升级含出生日期 + P-10 升级设默认/删除 + P-15/16 迁移 + P-21） + `panels_pet_test.dart` — acceptance: 满足 M-04/M-03/M-01/H-03/M-08 契约，年龄由出生日期自动计算（covers: S2.4）(depends: T1)
-- [ ] T4: 设置与隐私域 `p_settings.dart`（P-11 真实设置持久化 + P-12 迁移 + 新建 P-13/14） + `panels_settings_test.dart` — acceptance: 满足 M-05/M-07 契约；P-14 需输入「注销」才可确认并清数据回登录（covers: S2.4 S2.2）(depends: T1)
-- [ ] T5: 库存与杂项域 `p_inventory.dart`（P-17/18/20 迁移升级 + 新建 P-19/22） + `panels_inventory_test.dart` — acceptance: 满足 S-01~S-04/H-02/A-02③ 契约；预测向上取整与优先级正确；订单链接校验与平台识别正确（covers: S2.4）(depends: T1)
-- [ ] T6: 收尾 — `actions.dart` 删除被替代函数、`screens.dart` 全入口接线（含 P-04/07/08/21/22 新入口）、PanelRouter 注册、`flutter analyze/test` 全绿、debug APK 可构建 — acceptance: 22 个入口全部开面板而非 Toast（保留既定降级 Toast：第三方登录/手环/繁星等）；既有 14 屏 spec 测试与新测试全绿（covers: S2.1 S2.7）(depends: T2 T3 T4 T5)
-- [ ] T7: 独立评审 — acceptance: 三维结论（合规/正确/一致）出具，critical 项闭环
+- [x] T1: 工程地基 — Store 变更 API（S2.2 全签名）+ Pet.birthday/年龄自动计算 + 金额分迁移（TD-05）+ PanelRouter 骨架 + TD-02 设置列表滚动 — acceptance: `store_test.dart` 覆盖 S2.2/S2.3/S2.5 行为并通过；我的页可滚动至「帮助与反馈」；`flutter analyze` 不新增问题（covers: S2.2 S2.3 S2.5）
+- [x] T2: 核心闭环域 `p_core.dart`（P-01/03/05 契约升级 + 新建 P-04/07/08，迁移 P-02/06 与记录筛选） + `panels_core_test.dart` — acceptance: 按 S2.4 契约可开可提交，满足 H-10/R-04/L-04/L-03/L-05 验收（covers: S2.4）(depends: T1)
+- [x] T3: 宠物与资料域 `p_pet_profile.dart`（P-09 升级含出生日期 + P-10 升级设默认/删除 + P-15/16 迁移 + P-21） + `panels_pet_test.dart` — acceptance: 满足 M-04/M-03/M-01/H-03/M-08 契约，年龄由出生日期自动计算（covers: S2.4）(depends: T1)
+- [x] T4: 设置与隐私域 `p_settings.dart`（P-11 真实设置持久化 + P-12 迁移 + 新建 P-13/14） + `panels_settings_test.dart` — acceptance: 满足 M-05/M-07 契约；P-14 需输入「注销」才可确认并清数据回登录（covers: S2.4 S2.2）(depends: T1)
+- [x] T5: 库存与杂项域 `p_inventory.dart`（P-17/18/20 迁移升级 + 新建 P-19/22） + `panels_inventory_test.dart` — acceptance: 满足 S-01~S-04/H-02/A-02③ 契约；预测向上取整与优先级正确；订单链接校验与平台识别正确（covers: S2.4）(depends: T1)
+- [x] T6: 收尾 — `actions.dart` 删除被替代函数、`screens.dart` 全入口接线（含 P-04/07/08/21/22 新入口）、PanelRouter 注册、`flutter analyze/test` 全绿、debug APK 可构建 — acceptance: 22 个入口全部开面板而非 Toast（保留既定降级 Toast：第三方登录/手环/繁星等）；既有 14 屏 spec 测试与新测试全绿（covers: S2.1 S2.7）(depends: T2 T3 T4 T5)
+- [x] T7: 独立评审 — acceptance: 三维结论（合规/正确/一致）出具，critical 项闭环
 
 ## Journey log
 
 - 【勘误】03 v1.7 §13 将 M8 记为「未开始」，但 `actions.dart` 实有 15 个面板函数（showAddTodoSheet 等）且 screens.dart 入口大多已接线。规格已从「从零实现 22 面板」修订为「补齐 8 缺口 + 4 升级 + 迁移重组」。教训：动工前先实测代码现状，不能只信文档的里程碑状态。
 - 【独立评审轮 1（2026-12-18）】7 项 critical：①P-14/P-12 注销与退出不回登录——已修（main.dart 舞台改由 store.loggedIn 派生，退出/注销自动回登录页）；②P-20 缺未读红点与行跳转——已修（store.buildMessages 统一消息源 + messagesSeenCount 水位 + 铃铛红点 + 行点击跳 P-19/P-02）；③预测缺品类默认档——已修（predictedDays 三级：手动>14 日均>品类默认，inventoryHint/lowestStock 收敛同口径）；⑥编辑预填丢精度（6.25→"6.3"）——已修（_fmtQty 尾零裁剪保精度）；④⑤ P-19 订单链接* / P-21 体重*——规格过度约束，与上游 02 §9.1（S-02② 链接可选、M-04② 体重可选）冲突，已按上游勘误为选填；⑦ P-14 骨架偏差——模式 B（star-lit）无输入插槽而 M-07③ 要求输入确认文案，批准用 ZySheet 承载并在契约注明。验证：analyze 0 新增、56/56 测试全绿、debug APK 构建通过。
+- 【复评轮 2（2026-12-18）】7 项 critical 全部确认闭环，总结论通过。遗留 P3 跟进项（不阻塞交付）：①未读水位按条数比较且 resetAccount 不归零 messagesSeenCount（极端序列下新账号可能继承旧水位吞红点）——建议改已读 ID 集合水位并在注销时归零；②有日志但 14 天总消耗为 0 时 dailyUse14 返回 0 被当作无数据落入品类默认档（可能高估天数）——建议 null/0 区分；③退出账号双重 logout（幂等无害）。
