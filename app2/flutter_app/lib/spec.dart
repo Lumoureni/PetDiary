@@ -225,27 +225,6 @@ class SpecRenderer {
     return [SpecLayer(natural, () => Text(t, style: style))];
   }
 
-  /// 阴影图层：导出时被拆成独立的 `filter: blur(Npx)` + 半透明底色图层。
-  /// CSS `blur(N)` 的 N 就是高斯 σ，与 `ImageFilter.blur` 1:1；spread 按设计节点尺寸回收。
-  static SpecLayer? _blurLayer(Map node) {
-    final blur = node['blur'];
-    if (blur == null) return null;
-    final sigma = (blur as num).toDouble();
-    final spread = ((node['spread'] ?? 0) as num).toDouble();
-    final rect = spread != 0 ? rectOf(node).inflate(spread) : rectOf(node);
-    final br = _borderRadius(node);
-    final col = _color(node['bg']);
-    return SpecLayer(
-      rect,
-      () => ImageFiltered(
-        imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-        child: Container(
-          decoration: BoxDecoration(color: col, borderRadius: br),
-        ),
-      ),
-    );
-  }
-
   static List<SpecLayer> collect(
     Map node, {
     Map<String, SpecOverride> overrides = const {},
@@ -253,7 +232,12 @@ class SpecRenderer {
     List<String> path = const [],
   }) {
     final out = <SpecLayer>[];
-    final rect = rectOf(node);
+    var rect = rectOf(node);
+    // 整页背景切片：资产已向上外推 62px（首行渐变延伸），渲染从 y=0 铺满 390×906，
+    // 由屏幕裁到 844——消除顶部 0..62 白带（导出时 paddingTop 外的渐变被丢弃）。
+    if (node['k'] == 'img' && node['src'] != null && rect.width >= 390 && rect.height >= 844) {
+      rect = const Rect.fromLTWH(0, 0, 390, 906);
+    }
     final name = node['n'] as String?;
     final cur = _child(path, name);
     final full = cur.join('/');
@@ -279,12 +263,22 @@ class SpecRenderer {
     }
 
     final own = <SpecLayer>[];
-    final blurLayer = _blurLayer(node);
-    if (blurLayer != null) {
-      own.add(blurLayer);
-    } else {
+    // 阴影单一来源：shot 整页合成切片（每屏 _s0）已含全部 DROP_SHADOW 烘焙像素，
+    // 矢量 blur 层再渲染会双重叠加，阴影发重发脏（异常阴影）。阴影节点（blur 标记）
+    // 直接跳过，由切片承载设计稿原生阴影；照片贴纸用 img 节点的 shadow 字段重建 alpha 影。
+    if (node['blur'] == null) {
       final dec = _decoration(node);
-      if (dec != null) own.add(SpecLayer(rect, () => Container(decoration: dec)));
+      if (dec != null) {
+        // 背景光斑（装饰性径向渐变）缓慢漂移：环境动效层，不参与点击。
+        // 光斑的 grad 在匿名子盒上、名称在父节点，按路径含「光斑」识别。
+        // 用户系统关闭动画时静止（无障碍）。
+        final isOrb = full.contains('光斑');
+        final seed = full.hashCode;
+        own.add(SpecLayer(rect, () {
+          final c = Container(decoration: dec);
+          return isOrb ? _DriftOrb(seed: seed, child: c) : c;
+        }));
+      }
     }
     if (node['src'] != null) {
       final src = node['src'] as String;
@@ -294,20 +288,77 @@ class SpecRenderer {
         return br != null ? ClipRRect(borderRadius: br, child: img) : img;
       }));
     }
+    // CSS background-image 资源图（extract.js 产出 img/bgs/bgp）：按背景尺寸语义铺图。
+    // 「宠物形象」等照片贴纸层依赖此通道渲染；缺失时照片只会残留在烘焙底图里被上层盖住。
+    final bgi = node['img'] as String?;
+    if (bgi != null) {
+      final br = _borderRadius(node);
+      final bgs = (node['bgs'] ?? '').toString();
+      BoxFit fit;
+      if (bgs == 'cover') {
+        fit = BoxFit.cover;
+      } else if (bgs == 'contain') {
+        fit = BoxFit.contain;
+      } else {
+        fit = BoxFit.fill;
+      }
+      // 异形贴纸的投影必须跟随图片 alpha 轮廓（Ardot DROP_SHADOW 即此语义）。
+      // shadow = [sigma, dy, '#rrggbbaa']
+      final sh = node['shadow'] as List?;
+      own.add(SpecLayer(rect, () {
+        final im = Image.asset(bgi, fit: fit, width: rect.width, height: rect.height);
+        final img = br != null ? ClipRRect(borderRadius: br, child: im) : im;
+        if (sh == null) return img;
+        final sigma = (sh[0] as num).toDouble();
+        final dy = (sh[1] as num).toDouble();
+        final col = _color(sh[2]) ?? const Color(0x298A5A3C);
+        final shadow = Positioned(
+          left: 0,
+          top: dy,
+          width: rect.width,
+          height: rect.height,
+          child: ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+            child: ColorFiltered(
+              colorFilter: ColorFilter.mode(col, BlendMode.srcIn),
+              child: Image.asset(bgi, fit: fit, width: rect.width, height: rect.height),
+            ),
+          ),
+        );
+        return Stack(clipBehavior: Clip.none, children: [shadow, img]);
+      }));
+    }
     if (node['k'] == 'text') own.addAll(_textLayers(node));
+    // shot 合成切片（k=img 且带 src）语义是「区域底图」：提取时已隐藏文字、由 text 节点
+    // 单独补绘；若切片排在文字兄弟之后会把文字盖住（本周/本月 胶囊、底部导航标签、
+    // 头像占位文字丢失的统一根因）。同级内切片先画，其余兄弟保持原序。
+    final rawKids = <Map<String, dynamic>>[
+      for (final k in (node['kids'] as List?) ?? const []) Map<String, dynamic>.from(k as Map),
+    ];
+    bool isSlice(Map<String, dynamic> k) => k['k'] == 'img' && k['src'] != null;
+    final orderedKids = <Map<String, dynamic>>[
+      ...rawKids.where(isSlice),
+      ...rawKids.where((k) => !isSlice(k)),
+    ];
 
     final childLayers = <SpecLayer>[];
-    for (final k in (node['kids'] as List?) ?? const []) {
-      childLayers.addAll(collect(Map<String, dynamic>.from(k as Map),
-          overrides: overrides, hidden: hidden, path: cur));
+    for (final k in orderedKids) {
+      childLayers.addAll(collect(k, overrides: overrides, hidden: hidden, path: cur));
     }
 
     final op = node['op'];
     final clip = node['clip'] == true;
     if ((clip || op != null) && rect.width > 0 && rect.height > 0) {
+      // 全宽、top=62 的裁切容器（品牌背景层/内容区）向上放行 62px：
+      // 整页背景切片的顶部外推段（0..62）在容器内会被裁掉，导致顶部白带。
+      // 容器内元素均在 y≥67，放行不产生泄漏。
+      var base = rect;
+      if (clip && rect.left <= 0 && rect.width >= 390 && rect.top == 62) {
+        base = Rect.fromLTRB(0, 0, rect.right, rect.bottom);
+      }
       final inner = <SpecLayer>[...own, ...childLayers];
-      final shifted = inner.map((l) => SpecLayer(l.rect.shift(Offset(-rect.left, -rect.top)), l.build)).toList();
-      out.add(SpecLayer(rect, () {
+      final shifted = inner.map((l) => SpecLayer(l.rect.shift(Offset(-base.left, -base.top)), l.build)).toList();
+      out.add(SpecLayer(base, () {
         Widget g = Stack(clipBehavior: Clip.none, children: shifted.map(positioned).toList());
         if (clip) {
           final br = _borderRadius(node);
@@ -365,10 +416,19 @@ class SpecRenderer {
   }
 
   /// 把某个命名节点渲染成独立控件（保持自身尺寸），便于复用到别处
-  static Widget? nodeWidget(Map spec, String name) {
+  static Widget? nodeWidget(Map spec, String name, {List<String> hideSuffixes = const []}) {
     final n = findNode(spec, name);
     if (n == null) return null;
-    final layers = collect(n);
+    // 隐藏子树中指定名称的节点（后缀匹配），用于把动态组件（如轮播指示点）替换进来。
+    final hidden = <String>{};
+    if (hideSuffixes.isNotEmpty) {
+      collectNamed(n, (p, r, node) {
+        for (final s in hideSuffixes) {
+          if (p == s || p.endsWith('/$s')) hidden.add(p);
+        }
+      });
+    }
+    final layers = collect(n, hidden: hidden);
     final rect = rectOf(n);
     return SizedBox(
       width: rect.width,
@@ -409,6 +469,64 @@ class SpecRenderer {
           ...overlays,
         ],
       ),
+    );
+  }
+}
+
+/// 背景光斑的缓慢漂移动效（装饰层）。
+/// 双轴正弦漂移 + 轻微缩放呼吸 + 透明度浮动，各光斑由名称散列出独立相位与周期
+/// （26~42s），错峰漂移避免同步感；振幅控制在 ±6~12 设计像素，保证不干扰阅读。
+/// 系统「关闭动画」（无障碍）时完全静止。
+class _DriftOrb extends StatefulWidget {
+  final Widget child;
+  final int seed;
+  const _DriftOrb({required this.seed, required this.child});
+
+  @override
+  State<_DriftOrb> createState() => _DriftOrbState();
+}
+
+class _DriftOrbState extends State<_DriftOrb> with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    final s = widget.seed.abs();
+    _c = AnimationController(
+      vsync: this,
+      duration: Duration(seconds: 26 + s % 17),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.of(context).disableAnimations) return widget.child;
+    final s = widget.seed.abs();
+    final phase = (s % 360) * (math.pi / 180.0);
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final t = _c.value * 2 * math.pi;
+        final amp = 6.0 + (s % 7);
+        final dx = math.sin(t + phase) * amp;
+        final dy = math.cos(t * 0.8 + phase * 1.7) * amp;
+        final scale = 1.0 + 0.05 * math.sin(t * 0.6 + phase);
+        final opacity = 0.9 + 0.1 * math.sin(t * 0.5 + phase * 2.1);
+        return Opacity(
+          opacity: opacity.clamp(0.8, 1.0),
+          child: Transform.translate(
+            offset: Offset(dx, dy),
+            child: Transform.scale(scale: scale, child: widget.child),
+          ),
+        );
+      },
     );
   }
 }
