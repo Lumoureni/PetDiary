@@ -318,3 +318,33 @@ void zyToast(BuildContext context, String msg) {
     ),
   );
 }
+
+/// 390×844 设计画布 → 真机按宽度等比缩放（左右不裁切），顶部锚定；
+/// 屏幕更高时底部用页面底色补齐。
+class DesignFrame extends StatelessWidget {
+  final Widget child;
+  final Color fill;
+  const DesignFrame({super.key, required this.child, this.fill = Zy.page});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (ctx, c) {
+      final w = c.maxWidth;
+      // 显式按设计稿宽度（390）适配：缩放唯一确定、无水平裁切。
+      final s = w / 390.0;
+      return Container(
+        color: fill,
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: 390 * s,
+          height: 844 * s,
+          child: FittedBox(
+            fit: BoxFit.contain,
+            clipBehavior: Clip.none,
+            child: SizedBox(width: 390, height: 844, child: child),
+          ),
+        ),
+      );
+    });
+  }
+}

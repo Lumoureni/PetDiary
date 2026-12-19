@@ -108,6 +108,19 @@ Future<void> showReminderSettingsSheet(BuildContext context, Store store) async 
                   ),
                 ],
               ),
+              const SizedBox(height: 8),
+              const ZyDivider(),
+              // proto-16 通用规则：设置内提供「重播启动动画」入口
+              ZyRow(
+                title: '重播启动动画',
+                value: '1.9s',
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Future.microtask(() {
+                    if (context.mounted) PanelRouter.open(context, store, 'P-REPLAY');
+                  });
+                },
+              ),
             ],
           );
         });

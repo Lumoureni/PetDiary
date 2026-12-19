@@ -92,66 +92,308 @@ class ScreenBuilder {
 
 // ======================= 启动 =======================
 
+/// 启动动画（原型 proto-16 动效规范）：
+/// 仅首次安装播放，总时长 1.9s，播完淡入首页；点击任意位置可跳过；
+/// 系统「减弱动态效果」或 animate=false 时显示静态徽标页后进入。
+/// 分段：01 0-350ms 爪印落下（scale 1.6→1.0 + 涟漪扩散淡出）；
+/// 02 350-800ms 徽标成形（猫脸滑入 12px + 四角爪印错峰淡入）；
+/// 03 800-1300ms 猫探头（徽标上移 26px、爪子弹出回弹、品牌名淡入上移 8px）；
+/// 04 1300-1900ms 加载完成（加载点走完、徽标缩至 96px 上移、骨架卡淡入、整屏淡出）。
+/// 缓动统一 cubic-bezier(0.22, 1, 0.36, 1)。
 class SplashScreen extends StatefulWidget {
-  final Specs specs;
+  final Specs? specs;
   final VoidCallback onDone;
-  const SplashScreen({super.key, required this.specs, required this.onDone});
+  final bool animate;
+  const SplashScreen({super.key, this.specs, required this.onDone, this.animate = true});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
-  static const _keys = ['splash-1', 'splash-2', 'splash-3', 'splash-4'];
-  static const _durations = [350, 450, 500, 600];
-  int _phase = 0;
-  Timer? _timer;
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+  static const _totalMs = 1900.0;
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1900),
+  );
+  bool _finished = false;
+  bool _staticMode = false;
+
+  static const _ease = Cubic(0.22, 1, 0.36, 1);
 
   @override
   void initState() {
     super.initState();
-    _schedule();
+    _c.addStatusListener((s) {
+      if (s == AnimationStatus.completed && !_finished) {
+        _finished = true;
+        widget.onDone();
+      }
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final reduce = MediaQuery.of(context).disableAnimations;
+      if (!widget.animate || reduce) {
+        setState(() => _staticMode = true);
+        Future.delayed(const Duration(milliseconds: 200), () {
+          if (mounted && !_finished) {
+            _finished = true;
+            widget.onDone();
+          }
+        });
+      } else {
+        _c.forward();
+      }
+    });
   }
 
-  void _schedule() {
-    _timer?.cancel();
-    if (_phase >= _keys.length - 1) {
-      _timer = Timer(Duration(milliseconds: _durations[_phase]), widget.onDone);
-      return;
-    }
-    _timer = Timer(Duration(milliseconds: _durations[_phase]), () {
-      if (!mounted) return;
-      setState(() => _phase++);
-      _schedule();
-    });
+  void _skip() {
+    if (_finished || _staticMode) return;
+    _finished = true;
+    _c.stop();
+    widget.onDone();
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _c.dispose();
     super.dispose();
   }
 
-  Widget _frame() {
-    final spec = widget.specs[_keys[_phase]];
-    final b = ScreenBuilder(SpecIndex(spec));
-    if (_phase >= 1) {
-      // 换成新 LOGO：整块替换徽标底圆，隐藏原猫脸
-      b.override('徽标底圆', (node, r) => SpecRenderer.image(node, _logoAsset));
-      b.hide('猫脸');
-    }
-    return b.build();
-  }
+  double _seg(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0);
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 220),
-      child: KeyedSubtree(key: ValueKey(_phase), child: _frame()),
+    if (_staticMode) {
+      return GestureDetector(
+        onTap: () {},
+        child: Stack(children: [
+          Center(child: Image.asset(_logoAsset, width: 130, height: 130)),
+        ]),
+      );
+    }
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _skip,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final t = _c.value * _totalMs;
+          final fadeOut = 1.0 - _seg(t, 1750, 1900); // 整屏淡出
+
+          // 01 爪印落下
+          final pawIn = _ease.transform(_seg(t, 0, 350));
+          final pawOut = 1.0 - _seg(t, 350, 460);
+          final pawScale = 1.6 + (1.0 - 1.6) * pawIn;
+
+          // 02 徽标成形
+          final badgeIn = _ease.transform(_seg(t, 350, 800));
+          final badgeSlide = 12.0 * (1 - _ease.transform(_seg(t, 350, 800)));
+
+          // 03 猫探头
+          final headPhase = _ease.transform(_seg(t, 800, 1300));
+          final badgeY = 372.0 - 26.0 * headPhase; // 徽标上移 26
+          final pawPop = Curves.easeOutBack.transform(_seg(t, 850, 1150).clamp(0.0, 1.0));
+          final pawPairScale = 0.6 + 0.4 * pawPop;
+          final textIn = _ease.transform(_seg(t, 800, 1300));
+
+          // 04 加载完成
+          final endPhase = _ease.transform(_seg(t, 1300, 1900));
+          final groupUp = 72.0 * endPhase; // 品牌组整体上移
+          final badgeScale = 1.0 + (96.0 / 130.0 - 1.0) * endPhase;
+          final badgeY2 = badgeY - (badgeY - 300.0) * endPhase;
+          final skeletonIn = _ease.transform(_seg(t, 1300, 1700));
+          final dotStep = (_seg(t, 800, 1640) * 2.99).floor().clamp(0, 2);
+
+          return Opacity(
+            opacity: fadeOut.clamp(0.0, 1.0),
+            child: Stack(
+              children: [
+                // 01 涟漪两圈（内外）
+                for (final ring in const [185.0, 280.0])
+                  Positioned(
+                    left: 195 - ring / 2,
+                    top: 393 - ring / 2,
+                    width: ring,
+                    height: ring,
+                    child: Opacity(
+                      opacity: (0.5 * (1 - pawIn)).clamp(0.0, 1.0),
+                      child: Transform.scale(
+                        scale: 0.8 + 1.4 * pawIn,
+                        child: const _RippleRing(),
+                      ),
+                    ),
+                  ),
+                // 01 爪印
+                Positioned(
+                  left: 195 - 36,
+                  top: 393 - 44,
+                  width: 72,
+                  height: 88,
+                  child: Opacity(
+                    opacity: (pawIn * pawOut).clamp(0.0, 1.0),
+                    child: Transform.scale(
+                      scale: pawScale,
+                      child: Image.asset('assets/img/paw.png', fit: BoxFit.contain),
+                    ),
+                  ),
+                ),
+                // 02 四角装饰爪印（错峰淡入）
+                for (var i = 0; i < 4; i++)
+                  Positioned(
+                    left: [112, 278, 112, 278][i].toDouble() - 9,
+                    top: [252, 247, 482, 477][i].toDouble() - 11,
+                    width: 18,
+                    height: 22,
+                    child: Opacity(
+                      opacity: _ease.transform(_seg(t, 350 + i * 120, 560 + i * 120)) * fadeOut,
+                      child: Image.asset('assets/img/paw.png', fit: BoxFit.contain),
+                    ),
+                  ),
+                // 02-04 徽标（猫脸滑入 + 上移 + 缩小）
+                Positioned(
+                  left: 195 - 65,
+                  top: badgeY2 - 65 + badgeSlide,
+                  width: 130,
+                  height: 130,
+                  child: Opacity(
+                    opacity: badgeIn.clamp(0.0, 1.0),
+                    child: Transform.scale(
+                      scale: badgeScale,
+                      child: Image.asset(_logoAsset, fit: BoxFit.contain),
+                    ),
+                  ),
+                ),
+                // 03 猫爪弹出
+                Positioned(
+                  left: 195 - 55,
+                  top: badgeY2 + 50,
+                  width: 110,
+                  height: 46,
+                  child: Opacity(
+                    opacity: badgeIn.clamp(0.0, 1.0),
+                    child: Transform.scale(
+                      scale: pawPairScale,
+                      child: Image.asset('assets/img/paw_pair.png', fit: BoxFit.contain),
+                    ),
+                  ),
+                ),
+                // 03-04 品牌名与主张
+                Positioned(
+                  left: 0,
+                  top: 468 - groupUp,
+                  width: 390,
+                  child: Opacity(
+                    opacity: textIn.clamp(0.0, 1.0),
+                    child: Transform.translate(
+                      offset: Offset(0, 8 * (1 - textIn)),
+                      child: Column(children: [
+                        Text('爪印日记',
+                            style: zyText(24, weight: 700, color: const Color(0xFF3A2F28))),
+                        const SizedBox(height: 10),
+                        Text('记录你和毛孩子的每一个小日常', style: zyText(12, color: const Color(0xFF65564A))),
+                      ]),
+                    ),
+                  ),
+                ),
+                // 03-04 加载点
+                Positioned(
+                  left: 0,
+                  top: 556 - groupUp,
+                  width: 390,
+                  child: Opacity(
+                    opacity: textIn.clamp(0.0, 1.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (var i = 0; i < 3; i++)
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            margin: const EdgeInsets.only(right: 4),
+                            width: i == dotStep ? 14 : 4,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: i == dotStep ? Zy.brand : const Color(0x73C96A22),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                // 04 首页骨架卡淡入
+                Positioned(
+                  left: 20,
+                  top: 560 + 24 * (1 - skeletonIn),
+                  width: 350,
+                  height: 190,
+                  child: Opacity(
+                    opacity: skeletonIn.clamp(0.0, 1.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFFFFF),
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Container(width: 150, height: 12, decoration: BoxDecoration(color: const Color(0xFFFDF1E4), borderRadius: BorderRadius.circular(6))),
+                        const SizedBox(height: 10),
+                        Container(width: 230, height: 12, decoration: BoxDecoration(color: const Color(0xFFFDF1E4), borderRadius: BorderRadius.circular(6))),
+                        const SizedBox(height: 18),
+                        Row(children: [
+                          for (var i = 0; i < 3; i++) ...[
+                            Expanded(
+                              child: Container(
+                                height: 64,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFDF1E4),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                            ),
+                            if (i < 2) const SizedBox(width: 12),
+                          ],
+                        ]),
+                      ]),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
 
+/// 涟漪圆环（虚线圈，S1 爪印落下扩散用）
+class _RippleRing extends StatelessWidget {
+  const _RippleRing();
+  @override
+  Widget build(BuildContext context) => CustomPaint(painter: _DashRingPainter());
+}
+
+class _DashRingPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0x4DC96A22)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    final r = size.width / 2 - 1;
+    const dash = 6.0, gap = 5.0;
+    double start = 0;
+    while (start < 360) {
+      canvas.drawArc(Rect.fromCircle(center: Offset(size.width / 2, size.height / 2), radius: r),
+          start * 3.141592653589793 / 180, dash * 3.141592653589793 / 180, false, paint);
+      start += dash + gap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
 // ======================= 登录 =======================
 
 class LoginScreen extends StatefulWidget {
@@ -342,6 +584,19 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     registerCorePanels();
+    // 重播启动动画入口（proto-16 通用规则：设置内提供「重播启动动画」）
+    PanelRouter.register({
+      'P-REPLAY': (ctx, store) async {
+        await Navigator.of(ctx).push(MaterialPageRoute(
+          builder: (_) => Scaffold(
+            backgroundColor: const Color(0xFFFFFBF5),
+            body: DesignFrame(
+              child: SplashScreen(animate: true, onDone: () => Navigator.of(ctx).pop()),
+            ),
+          ),
+        ));
+      },
+    });
     registerPetProfilePanels();
     registerSettingsPanels();
     registerInventoryPanels();
@@ -421,7 +676,19 @@ class _MainShellState extends State<MainShell> {
     b.tap('宠物状态卡', () {
       if (s.pets.isNotEmpty) showPetEditSheet(context, s, s.pets.first);
     });
-    b.tap('知识卡片-当前', () => zyToast(context, '更多养宠知识即将上线'));
+    // 养宠知识轮播：替换静态两卡为可左右拖动的轮播（设计稿 3 指示点 → 3 页）
+    final kb = b.index.rectOfSuffix('养宠知识轮播');
+    if (kb != null) {
+      b.hide('知识卡片-当前');
+      b.hide('知识卡片-下一张');
+      b.overlays.add(Positioned(
+        left: kb.left,
+        top: kb.top,
+        width: kb.width,
+        height: kb.height,
+        child: _KnowledgeCarousel(widget.specs['home']),
+      ));
+    }
     _tabs(b);
     return b.build();
   }
@@ -610,6 +877,118 @@ class _MainShellState extends State<MainShell> {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 180),
       child: KeyedSubtree(key: ValueKey(_tab), child: _body()),
+    );
+  }
+}
+
+/// 养宠知识轮播：支持左右拖动翻页。
+/// 构图严格复刻设计稿「当前卡 296 贴左 + 间距 10 + 右露 52」：
+/// 页宽 306（=296+10）保证滚动步进即设计步进；PageView 页居中偏移 26 由 translate 恒定抵消。
+/// 页 0 = 设计稿「知识卡片-当前」原视觉；页 1/2 = 「知识卡片-下一张」露边卡视觉（D-01：
+/// 不为未设计的卡片创作文案/插画）。指示点在卡内左下随卡片滚动，活动条 14×4 ↔ 4×4。
+class _KnowledgeCarousel extends StatefulWidget {
+  final Map<String, dynamic> spec;
+  const _KnowledgeCarousel(this.spec);
+
+  @override
+  State<_KnowledgeCarousel> createState() => _KnowledgeCarouselState();
+}
+
+class _KnowledgeCarouselState extends State<_KnowledgeCarousel> {
+  static const _pages = 3;
+  late final PageController _pc = PageController(viewportFraction: 306 / 358);
+  int _page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pc.addListener(() {
+      final p = _pc.page?.round() ?? 0;
+      if (p != _page && mounted) setState(() => _page = p);
+    });
+  }
+
+  @override
+  void dispose() {
+    _pc.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final card = SpecRenderer.nodeWidget(
+          widget.spec,
+          '知识卡片-当前',
+          hideSuffixes: const ['轮播指示点'],
+        ) ??
+        const SizedBox.shrink();
+    final peek = SpecRenderer.nodeWidget(widget.spec, '知识卡片-下一张') ??
+        const SizedBox.shrink();
+    return SizedBox(
+      width: 358,
+      height: 92,
+      child: PageView.builder(
+        controller: _pc,
+        itemCount: _pages,
+        itemBuilder: (_, i) => Align(
+          alignment: Alignment.centerLeft,
+          // 抵消 PageView 页居中偏移（+26），让卡片落到设计位 16+306n
+          child: Transform.translate(
+            offset: const Offset(-26, 0),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => zyToast(context, '更多养宠知识即将上线'),
+              child: SizedBox(
+                width: 296,
+                height: 92,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // 页 0 = 设计稿主卡（92 高）；页 1/2 = 露边卡视觉（80 高，下沉 6 对齐设计稿）
+                    if (i == 0)
+                      Positioned.fill(child: card)
+                    else
+                      // 露边卡视觉（80 高）补齐为 92 高卡槽：白色圆角衬底垫住上下 6px，
+                      // 避免翻页到位后露出底层烘焙卡的橙边
+                      Positioned.fill(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFFFFF),
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                          child: Align(alignment: Alignment.topCenter, child: peek),
+                        ),
+                      ),
+                    // 指示点在卡内左下（设计位相对卡 (14,78)），随卡片滚动
+                    Positioned(
+                      left: 14,
+                      top: 78,
+                      child: Row(
+                        children: [
+                          for (var k = 0; k < _pages; k++)
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 260),
+                              curve: Curves.easeOut,
+                              margin: EdgeInsets.only(right: k == _pages - 1 ? 0 : 4),
+                              width: k == _page ? 14 : 4,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: k == _page
+                                    ? (i == 0 ? const Color(0xFFFFFFFF) : Zy.brand)
+                                    : (i == 0 ? const Color(0xB3FFFFFF) : Zy.weak),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

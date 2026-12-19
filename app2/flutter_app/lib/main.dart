@@ -1,6 +1,6 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'panels.dart';
 import 'screens.dart';
 import 'specs.dart';
@@ -15,13 +15,18 @@ Future<void> main() async {
   final specs = await Specs.load();
   final store = Store();
   await store.load();
-  runApp(ZyApp(specs: specs, store: store));
+  // 仅首次安装播放启动动画（原型 proto-16 通用规则）
+  final prefs = await SharedPreferences.getInstance();
+  final firstLaunch = prefs.getBool('splash_played') != true;
+  if (firstLaunch) await prefs.setBool('splash_played', true);
+  runApp(ZyApp(specs: specs, store: store, animateSplash: firstLaunch));
 }
 
 class ZyApp extends StatelessWidget {
   final Specs specs;
   final Store store;
-  const ZyApp({super.key, required this.specs, required this.store});
+  final bool animateSplash;
+  const ZyApp({super.key, required this.specs, required this.store, this.animateSplash = true});
 
   @override
   Widget build(BuildContext context) {
@@ -34,45 +39,16 @@ class ZyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Zy.brand),
         scaffoldBackgroundColor: Zy.page,
       ),
-      home: Root(specs: specs, store: store),
+      home: Root(specs: specs, store: store, animateSplash: animateSplash),
     );
-  }
-}
-
-/// 390×844 设计画布 → 真机等比缩放。
-/// 优先「铺满」（宽度裁切不超过 10 设计像素），屏幕更高时底部用页面底色补齐。
-class DesignFrame extends StatelessWidget {
-  final Widget child;
-  final Color fill;
-  const DesignFrame({super.key, required this.child, this.fill = Zy.page});
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (ctx, c) {
-      final w = c.maxWidth;
-      final h = c.maxHeight;
-      final s = math.min(math.max(w / 390.0, h / 844.0), w / 370.0);
-      return Container(
-        color: fill,
-        alignment: Alignment.topCenter,
-        child: SizedBox(
-          width: 390 * s,
-          height: 844 * s,
-          child: FittedBox(
-            fit: BoxFit.contain,
-            clipBehavior: Clip.none,
-            child: SizedBox(width: 390, height: 844, child: child),
-          ),
-        ),
-      );
-    });
   }
 }
 
 class Root extends StatefulWidget {
   final Specs specs;
   final Store store;
-  const Root({super.key, required this.specs, required this.store});
+  final bool animateSplash;
+  const Root({super.key, required this.specs, required this.store, this.animateSplash = true});
 
   @override
   State<Root> createState() => _RootState();
@@ -95,6 +71,7 @@ class _RootState extends State<Root> {
             fill = const Color(0xFFFFFBF5);
             body = SplashScreen(
               specs: widget.specs,
+              animate: widget.animateSplash,
               onDone: () => setState(() => _splashDone = true),
             );
             break;
