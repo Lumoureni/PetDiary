@@ -192,11 +192,17 @@ function parseGradient(bg) {
       if (st.bgi && st.bgi.includes('url(')) {
         const m = st.bgi.match(/url\(["']?([^"')]+)["']?\)/);
         if (m) {
-          const src = path.join(ROOT, pg.dir, m[1]);
-          const base = path.basename(m[1]);
+          // getComputedStyle 可能返回绝对 URL（http://host/assets/x.png / file:///...），
+          // 直接 join 会得到不存在的路径导致图片被静默丢弃（宠物形象等照片层丢失的根因）。
+          let u = decodeURIComponent(m[1]).replace(/^https?:\/\/[^/]+\//, '').replace(/^file:\/\/\//, '');
+          let src = path.join(ROOT, pg.dir, u);
+          if (!fs.existsSync(src)) src = path.join(ROOT, pg.dir, path.basename(u));
+          const base = path.basename(u);
           if (fs.existsSync(src)) {
             if (!imgCopied.has(base)) { fs.copyFileSync(src, path.join(IMGDIR, base)); imgCopied.add(base); }
             node.img = 'assets/img/' + base;
+          } else {
+            console.log('!! bg image not found', pg.key, m[1]);
           }
         }
       }
